@@ -1,0 +1,271 @@
+{
+  "products": [
+    {
+      "code": "SP0010",
+      "name": "Women's Midi Dress",
+      "image": "https://loremflickr.com/600/600/dress,woman",
+      "unit": "Piece",
+      "id": "1",
+      "price": 349000
+    },
+    {
+      "id": "2",
+      "code": "SP002",
+      "name": "Men's Office Shirt",
+      "image": "https://loremflickr.com/600/600/shirt,men",
+      "unit": "Piece",
+      "price": 459000
+    },
+    {
+      "id": "3",
+      "code": "SP003",
+      "name": "Unisex Denim Jacket",
+      "image": "https://loremflickr.com/600/600/jacket,denim",
+      "unit": "Piece",
+      "price": 620000
+    },
+    {
+      "id": "4",
+      "code": "SP004",
+      "name": "Women's Silk Scarf",
+      "image": "https://loremflickr.com/600/600/scarf,silk",
+      "unit": "Piece",
+      "price": 215000
+    },
+    {
+      "id": "5",
+      "code": "SP005",
+      "name": "Men's Leather Belt",
+      "image": "https://loremflickr.com/600/600/belt,leather",
+      "unit": "Piece",
+      "price": 180000
+    },
+    {
+      "id": "6",
+      "code": "SP006",
+      "name": "Kids' Sneakers",
+      "image": "https://loremflickr.com/600/600/sneakers,kids",
+      "unit": "Pair",
+      "price": 275000
+    }
+  ],
+  "suppliers": [
+    {
+      "code": "NCC001",
+      "name": "Công ty TNHH Phát Tiến",
+      "phone": "0901234567",
+      "email": "phattien@example.com",
+      "address": "123 Nguyễn Trãi, Q.1, TP.HCM",
+      "id": "1"
+    },
+    {
+      "id": "2",
+      "code": "NCC002",
+      "name": "Công ty CP Thiết Bị Số Việt",
+      "phone": "0912345678",
+      "email": "sovie@example.com",
+      "address": "45 Lê Lợi, Q.1, TP.HCM"
+    },
+    {
+      "code": "NCC003",
+      "name": "Công ty TNHH Âm Thanh Hình Ảnh HD",
+      "phone": "0987654322",
+      "email": "hd.audio@example.com",
+      "address": "78 Trần Hưng Đạo, Q.5, TP.HCM",
+      "id": "3"
+    }
+  ],
+  "users": [
+    {
+      "id": "1",
+      "fullname": "Nguyễn Văn A",
+      "email": "admin@example.com",
+      "password": "123456",
+      "role": "admin"
+    },
+    {
+      "id": "2",
+      "fullname": "Trần Thị B",
+      "email": "user1@example.com",
+      "password": "123456",
+      "role": "user"
+    },
+    {
+      "id": "3",
+      "fullname": "Lê Văn C",
+      "email": "user2@example.com",
+      "password": "123456",
+      "role": "user"
+    }
+  ],
+  "purchaseOrders": [
+    {
+      "id": "1",
+      "code": "DMH001",
+      "supplierId": "1",
+      "supplierName": "Công ty TNHH Phát Tiến",
+      "purchaseDate": "2026-07-01",
+      "employeeId": "1",
+      "employeeName": "Nguyễn Văn A",
+      "totalAmount": 12500000,
+      "status": "Bản nháp",
+      "items": [
+        {
+          "productId": "1",
+          "productCode": "SP0010",
+          "productName": "Women's Midi Dress",
+          "quantity": 20,
+          "unitPrice": 625000,
+          "subtotal": 12500000
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "code": "DMH002",
+      "supplierId": "2",
+      "supplierName": "Công ty CP Thiết Bị Số Việt",
+      "purchaseDate": "2026-07-03",
+      "employeeId": "2",
+      "employeeName": "Trần Thị B",
+      "totalAmount": 8400000,
+      "status": "Đã xác nhận",
+      "items": [
+        {
+          "productId": "2",
+          "productCode": "SP002",
+          "productName": "Men's Office Shirt",
+          "quantity": 30,
+          "unitPrice": 280000,
+          "subtotal": 8400000
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "code": "DMH003",
+      "supplierId": "3",
+      "supplierName": "Công ty TNHH Âm Thanh Hình Ảnh HD",
+      "purchaseDate": "2026-07-05",
+      "employeeId": "3",
+      "employeeName": "Lê Văn C",
+      "totalAmount": 18750000,
+      "status": "Đã nhập kho",
+      "items": [
+        {
+          "productId": "1",
+          "productCode": "SP0010",
+          "productName": "Women's Midi Dress",
+          "quantity": 15,
+          "unitPrice": 650000,
+          "subtotal": 9750000
+        },
+        {
+          "productId": "2",
+          "productCode": "SP002",
+          "productName": "Men's Office Shirt",
+          "quantity": 30,
+          "unitPrice": 300000,
+          "subtotal": 9000000
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "code": "DMH004",
+      "supplierId": "1",
+      "supplierName": "Công ty TNHH Phát Tiến",
+      "purchaseDate": "2026-07-08",
+      "employeeId": "2",
+      "employeeName": "Trần Thị B",
+      "totalAmount": 5600000,
+      "status": "Bản nháp",
+      "items": [
+        {
+          "productId": "2",
+          "productCode": "SP002",
+          "productName": "Men's Office Shirt",
+          "quantity": 20,
+          "unitPrice": 280000,
+          "subtotal": 5600000
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "code": "DMH005",
+      "supplierId": "2",
+      "supplierName": "Công ty CP Thiết Bị Số Việt",
+      "purchaseDate": "2026-07-10",
+      "employeeId": "1",
+      "employeeName": "Nguyễn Văn A",
+      "totalAmount": 15600000,
+      "status": "Đã xác nhận",
+      "items": [
+        {
+          "productId": "1",
+          "productCode": "SP0010",
+          "productName": "Women's Midi Dress",
+          "quantity": 24,
+          "unitPrice": 650000,
+          "subtotal": 15600000
+        }
+      ]
+    },
+    {
+      "code": "PO-1784598727649",
+      "supplierId": "2",
+      "supplierName": "Công ty CP Thiết Bị Số Việt",
+      "employeeName": "Nguyễn Văn A",
+      "purchaseDate": "2026-07-27",
+      "note": "",
+      "items": [
+        {
+          "productId": "6",
+          "productName": "Kids' Sneakers",
+          "quantity": "1",
+          "price": "275000",
+          "lineTotal": 275000
+        },
+        {
+          "productId": "3",
+          "productName": "Unisex Denim Jacket",
+          "quantity": "1",
+          "price": "620000",
+          "lineTotal": 620000
+        }
+      ],
+      "totalAmount": 895000,
+      "status": "Bản nháp",
+      "id": "BtRUv12IEac"
+    },
+    {
+      "code": "PO-1784599719456",
+      "supplierId": "2",
+      "supplierName": "Công ty CP Thiết Bị Số Việt",
+      "employeeName": "Nguyễn Văn A",
+      "purchaseDate": "2026-07-20",
+      "note": "",
+      "items": [
+        {
+          "productId": "3",
+          "productName": "Unisex Denim Jacket",
+          "quantity": "1",
+          "price": "620000",
+          "lineTotal": 620000
+        },
+        {
+          "productId": "4",
+          "productName": "Women's Silk Scarf",
+          "quantity": "1",
+          "price": "215000",
+          "lineTotal": 215000
+        }
+      ],
+      "totalAmount": 835000,
+      "status": "Bản nháp",
+      "id": "yutBRdFotFw"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Page</title>
+    <link rel="stylesheet" href="test.css">
+</head>
+
+<body class="page-login">
+    <div id="login-box">
+        <form id="login-form">
+            <div class="field">
+                <label for="email">Email Đăng Nhập</label>
+                <input id="email" type="email" placeholder="Hãy nhập vào email">
+            </div>
+            <div class="field">
+                <label for="password">Password Đăng Nhập</label>
+                <input id="password" type="password" placeholder="Hãy nhập vào mật khẩu">
+            </div>
+
+            <button id="login-btn" type="submit">Đăng nhập</button>
+            <p id="message"></p>
+        </form>
+
+    </div>
+    <script>
+        const loginForm = document.getElementById('login-form');
+        const message = document.getElementById('message');
+
+        loginForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const loginEmail = document.getElementById('email').value;
+            const loginPassword = document.getElementById('password').value;
+            message.textContent = '';
+
+            fetch(`http://localhost:3000/users?email=${loginEmail}`)
+                .then(response => response.json())
+                .then(users => {
+                    if (users.length === 0) {
+                        message.textContent = 'No account found with that email';
+                        return;
+                    }
+                    const user = users[0];
+                    if (user.password !== loginPassword) {
+                        message.textContent = 'Incorrect password';
+                        return;
+                    }
+                    message.textContent = `Login successful, welcome ${user.fullname}`;
+                    window.location.href="products.html";
+                })
+                .catch(err => {
+                    console.error('Login error:', err);
+                    message.textContent = 'Something went wrong, please try again';
+                });
+        });
+    </script>
+</body>
+
+</html>

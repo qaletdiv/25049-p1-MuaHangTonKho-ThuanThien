@@ -1,0 +1,16 @@
+{
+	"folders": [
+		{
+			"path": "../.."
+		},
+		{
+			"path": "../../../../download/HTML/HTML"
+		},
+		{
+			"path": "../../../../download/Project-20260616T005222Z-3-001/Project"
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "letdiv"
+	}
+}

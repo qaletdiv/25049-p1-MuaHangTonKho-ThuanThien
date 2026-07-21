@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh Sách Nhà Cung Cấp</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav>
+        <ul>
+            <li><a href="orders.html">Đơn mua hàng</a></li>
+            <li><a href="products.html">Sản phẩm</a></li>
+            <li><a href="suppliers.html" class="active">Nhà cung cấp</a></li>
+            <li><a href="inventory.html">Tồn kho</a></li>
+        </ul>
+        <div id="user-box">
+            <span id="user-name">Nhân viên</span>
+            <button id="logout-btn">Đăng xuất</button>
+        </div>
+    </nav>
+    <h1>DANH SÁCH NHÀ CUNG CẤP</h1>
+    <button id="add-btn2">Thêm</button>
+    <div class="form-box" id="add-form-box">
+        <form id="form">
+            <h2>Form Thêm Nhà Cung Cấp</h2>
+            <div class="form-group">
+                <label for="supplier-code">Mã NCC</label>
+                <input type="text" id="supplier-code">
+            </div>
+            <div class="form-group">
+                <label for="supplier-name">Tên NCC</label>
+                <input type="text" id="supplier-name">
+            </div>
+            <div class="form-group">
+                <label for="supplier-image">Số điện thoại</label>
+                <input type="text" id="supplier-phone">
+            </div>
+            <div class="form-group">
+                <label for="supplier-email">Email</label>
+                <input type="text" id="supplier-email">
+            </div>
+            <div class="form-group">
+                <label for="supplier-address">Địa chỉ NCC</label>
+                <input type="text" id="supplier-address">
+            </div>
+            <div class="form-group">
+                <button type="submit" id="add-button-2">Thêm Nhà Cung Cấp</button>
+            </div>
+        </form>
+    </div>
+    <div class="form-box" id="edit-form-box">
+        <form id="edit-form-2">
+            <h2>Form Sửa Nhà Cung Cấp</h2>
+            <div class="form-group">
+                <label for="supplier-code">Mã NCC</label>
+                <input type="text" id="edit-supplier-code">
+            </div>
+            <div class="form-group">
+                <label for="supplier-name">Tên NCC</label>
+                <input type="text" id="edit-supplier-name">
+            </div>
+            <div class="form-group">
+                <label for="supplier-phone">Số điện thoại</label>
+                <input type="text" id="edit-supplier-phone">
+            </div>
+            <div class="form-group">
+                <label for="supplier-email">Email</label>
+                <input type="text" id="edit-supplier-email">
+            </div>
+            <div class="form-group">
+                <label for="supplier-address">Địa chỉ NCC</label>
+                <input type="text" id="edit-supplier-address">
+            </div>
+            <div class="form-group">
+                <button type="submit" id="edit-button-2">Sửa NCC</button>
+            </div>
+        </form>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>STT</th>
+                <th>Mã NCC</th>
+                <th>Tên NCC</th>
+                <th>SĐT</th>
+                <th>Email</th>
+                <th>Địa chỉ</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody id="tbody">
+        </tbody>
+    </table>
+    <script>
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            window.location.href = 'login.html';
+        });
+
+        const addButton = document.getElementById('add-btn2');
+        const addFormBox = document.getElementById('add-form-box');
+        addButton.addEventListener('click', () => {
+            if (addFormBox.style.display === 'none') {
+                addFormBox.style.display = 'block';
+                editFormBox.style.display = 'none';
+            } else {
+                addFormBox.style.display = 'none'
+            }
+        });
+        async function GetData() {
+            try {
+                const response = await fetch("http://localhost:3000/suppliers");
+                if (!response.ok) {
+                    throw new Error(`HTTP Error, status: ${response.status}`)
+                }
+                const data = await response.json();
+                console.log(data);
+                var tbody = document.getElementById("tbody");
+                var html = "";
+                data.forEach((supplier, index) => {
+                    html += `
+                   <tr>
+                        <td>${index + 1}</td>
+                        <td>${supplier.code}</td>
+                        <td>${supplier.name}</td>
+                        <td>${supplier.phone}</td>
+                        <td> ${supplier.email}</td>
+                        <td> ${supplier.address}</td>
+                        <td>
+                            <button onClick="openEditForm('${supplier.id}')">Sửa</button>
+                            <button onClick="deleteSup('${supplier.id}')">Xóa</button>
+                        </td>
+                    </tr>
+            `
+                })
+                tbody.innerHTML = html;
+                currentSuppliers = data;
+
+            } catch (err) {
+                console.error("Lỗi fetch API: ", err)
+            }
+        }
+        let currentSuppliers = [];
+        GetData();
+        const form = document.getElementById('form');
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const code = document.getElementById('supplier-code').value;
+            const name = document.getElementById('supplier-name').value;
+            const phone = document.getElementById('supplier-phone').value;
+            const email = document.getElementById('supplier-email').value;
+            const address = document.getElementById('supplier-address').value;
+            const newSupplier = {
+                code,
+                name,
+                phone,
+                email,
+                address
+            };
+            fetch('http://localhost:3000/suppliers', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(newSupplier)
+            })
+                .then(response => response.json())
+                .then(() => {
+                    form.reset();
+                    addFormBox.style.display = 'none';
+                    GetData();
+                });
+        });
+
+        const deleteSup = (id) => {
+            fetch(`http://localhost:3000/suppliers/${id}`, {
+                method: 'DELETE'
+            })
+                .then(response => response.json())
+                .then(() => GetData());
+        }
+        let editingSupplierId = null;
+        const openEditForm = (id) => {
+            const supplier = currentSuppliers.find(s => s.id === id);
+            if (!supplier) return;
+            editingSupplierId = id;
+            document.getElementById('edit-supplier-code').value = supplier.code;
+            document.getElementById('edit-supplier-name').value = supplier.name;
+            document.getElementById('edit-supplier-phone').value = supplier.phone;
+            document.getElementById('edit-supplier-email').value = supplier.email;
+            document.getElementById('edit-supplier-address').value = supplier.address;
+            editFormBox.style.display = 'block';
+            addFormBox.style.display = 'none';
+        }
+        const editFormBox = document.getElementById('edit-form-box');
+        const editForm = document.getElementById('edit-form-2');
+        editForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const updateSupplier = {
+                code : document.getElementById('edit-supplier-code').value,
+                name : document.getElementById('edit-supplier-name').value,
+                phone : document.getElementById('edit-supplier-phone').value,
+                email : document.getElementById('edit-supplier-email').value,
+                address : document.getElementById('edit-supplier-address').value
+            }
+            fetch(`http://localhost:3000/suppliers/${editingSupplierId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(updateSupplier)
+            })
+                .then(response => response.json())
+                .then(data => console.log(data));
+        })
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh sách Sản phẩm</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav>
+        <ul>
+            <li><a href="orders.html">Đơn mua hàng</a></li>
+            <li><a href="products.html" class="active">Sản phẩm</a></li>
+            <li><a href="suppliers.html">Nhà cung cấp</a></li>
+            <li><a href="inventory.html">Tồn kho</a></li>
+        </ul>
+        <div id="user-box">
+            <span id="user-name">Nhân viên</span>
+            <button id="logout-btn">Đăng xuất</button>
+        </div>
+    </nav>
+    <h1>ADMIN QUẢN LÝ SẢN PHẨM</h1>
+    <button id="add-btn1">Thêm</button>
+    <div class="form-box" id="add-form-box">
+        <form id="form">
+            <h2>Form Thêm Sản Phẩm</h2>
+            <div class="form-group">
+                <label for="product-code">Mã sản phẩm</label>
+                <input type="text" id="product-code">
+            </div>
+            <div class="form-group">
+                <label for="product-name">Tên sản phẩm</label>
+                <input type="text" id="product-name">
+            </div>
+            <div class="form-group">
+                <label for="product-image">Hình ảnh sản phẩm</label>
+                <input type="text" id="product-image">
+            </div>
+            <div class="form-group">
+                <label for="product-unit">Đơn vị tính</label>
+                <input type="text" id="product-unit">
+            </div>
+            <div class="form-group">
+                <button type="submit" id="add-button">Thêm Sản Phẩm</button>
+            </div>
+        </form>
+    </div>
+    
+    <div class="form-box" id="edit-form-box">
+        <form id="edit-form">
+            <h2>Form Sửa Sản Phẩm</h2>
+            <div class="form-group">
+                <label for="product-code">Mã sản phẩm</label>
+                <input type="text" id="edit-product-code">
+            </div>
+            <div class="form-group">
+                <label for="product-name">Tên sản phẩm</label>
+                <input type="text" id="edit-product-name">
+            </div>
+            <div class="form-group">
+                <label for="product-image">Hình ảnh sản phẩm</label>
+                <input type="text" id="edit-product-image">
+            </div>
+            <div class="form-group">
+                <label for="product-unit">Đơn vị tính</label>
+                <input type="text" id="edit-product-unit">
+            </div>
+            
+            <div class="form-group">
+                <button type="submit" id="edit-button">Sửa Sản Phẩm</button>
+            </div>
+        </form>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>STT</th>
+                <th>Mã sản phẩm</th>
+                <th>Tên sản phẩm</th>
+                <th>Hình ảnh</th>
+                <th>Đơn vị tính</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody id="tbody">
+        </tbody>
+    </table>
+
+    <script>
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            window.location.href = 'login.html';
+        });
+
+        const addButton = document.getElementById('add-btn1');
+        const addFormBox = document.getElementById('add-form-box');
+        addButton.addEventListener('click', () => {
+            if (addFormBox.style.display === 'none') {
+                addFormBox.style.display = 'block';
+                editFormBox.style.display = 'none';
+            } else {
+                addFormBox.style.display = 'none'
+            }
+        });
+        async function GetData() {
+            try {
+                const response = await fetch("http://localhost:3000/products");
+                if (!response.ok) {
+                    throw new Error(`HTTP Error, status: ${response.status}`)
+                }
+                const data = await response.json();
+                console.log(data);
+                var tbody = document.getElementById("tbody");
+                var html = "";
+                data.forEach((product, index) => {
+                    html += `
+                   <tr>
+                        <td>${index + 1}</td>
+                        <td>${product.code}</td>
+                        <td>${product.name}</td>
+                        <td>
+                            <img src="${product.image}" alt="">
+                        </td>
+                        <td> ${product.unit}</td>
+                        <td>
+                            <button onClick="openEditForm('${product.id}')">Sửa</button>
+                            <button onClick="deletePro('${product.id}')">Xóa</button>
+                        </td>
+                    </tr>
+            `
+                })
+                tbody.innerHTML = html;
+                currentProducts = data;
+
+            } catch (err) {
+                console.error("Lỗi fetch API: ", err)
+            }
+        }
+        let currentProducts = [];
+        GetData();
+
+        const form = document.getElementById('form');
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const code = document.getElementById('product-code').value;
+            const name = document.getElementById('product-name').value;
+            const image = document.getElementById('product-image').value;
+            const unit = document.getElementById('product-unit').value;
+
+            const newProduct = {
+                code,
+                name,
+                image,
+                unit
+            };
+            fetch('http://localhost:3000/products', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(newProduct)
+            })
+                .then(response => response.json())
+                .then(() => {
+                    form.reset();
+                    addFormBox.style.display = 'none';
+                    GetData();
+                });
+        })
+
+        const deletePro = (id) => {
+            fetch(`http://localhost:3000/products/${id}`, {
+                method: 'DELETE'
+            })
+                .then(response => response.json())
+                .then(() => GetData());
+        }
+
+        let editingProductId = null;
+        const openEditForm = (id) => {
+            const product = currentProducts.find(p => p.id === id);
+            if (!product) return;
+            editingProductId = id;
+            document.getElementById('edit-product-code').value = product.code;
+            document.getElementById('edit-product-name').value = product.name;
+            document.getElementById('edit-product-image').value = product.image;
+            document.getElementById('edit-product-unit').value = product.unit;
+            editFormBox.style.display = 'block';
+            addFormBox.style.display = 'none';
+        }
+
+        const editFormBox = document.getElementById('edit-form-box');
+        const editForm = document.getElementById('edit-form');
+        editForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const updateProduct = {
+                code : document.getElementById('edit-product-code').value,
+                name : document.getElementById('edit-product-name').value,
+                image : document.getElementById('edit-product-image').value,
+                unit : document.getElementById('edit-product-unit').value
+            }
+            fetch(`http://localhost:3000/products/${editingProductId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(updateProduct)
+            })
+                .then(response => response.json())
+                .then(data => console.log(data));
+        })
+
+
+    </script>
+</body>
+
+</html>

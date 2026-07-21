@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh sách Đơn mua hàng</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav>
+        <ul>
+            <li><a href="orders.html" class="active">Đơn mua hàng</a></li>
+            <li><a href="products.html">Sản phẩm</a></li>
+            <li><a href="suppliers.html">Nhà cung cấp</a></li>
+            <li><a href="inventory.html">Tồn kho</a></li>
+        </ul>
+        <div id="user-box">
+            <span id="user-name">Nhân viên</span>
+            <button id="logout-btn">Đăng xuất</button>
+        </div>
+    </nav>
+    <h1>DANH SÁCH ĐƠN MUA HÀNG</h1>
+    <form id="filter-form" class="filter-box">
+        <div class="form-group">
+            <label for="filter-code">Mã đơn hàng</label>
+            <input type="text" id="filter-code" placeholder="Nhập mã đơn hàng">
+        </div>
+        <div class="form-group">
+            <label for="filter-supplier">Tên nhà cung cấp</label>
+            <input type="text" id="filter-supplier" placeholder="Nhập tên nhà cung cấp">
+        </div>
+        <div class="filter-action">
+            <button type="submit" id="search-btn">Tìm kiếm</button>
+        </div>
+    </form>
+    <button id="new-order-btn">Tạo mới</button>
+    <div class="form-box" id="order-form-box">
+        <form id="new-order-form">
+            <h2>Form Tạo Đơn Mua Hàng</h2>
+            <!-- Vùng thông tin chung -->
+            <div class="form-group">
+                <label for="order-supplier">Nhà cung cấp</label>
+                <select name="supplierId" id="order-supplier">
+                    <option value="">-- Chọn nhà cung cấp --</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="order-staff">Nhân viên phụ trách</label>
+                <input type="text" id="order-staff">
+            </div>
+            <div class="form-group">
+                <label for="order-date">Ngày mua hàng</label>
+                <input type="date" id="order-date">
+            </div>
+            <div class="form-group">
+                <label for="order-total">Tổng tiền</label>
+                <input type="text" id="order-total">
+            </div>
+            <div class="form-group">
+                <label for="order-note">Ghi chú</label>
+                <input type="text" id="order-note">
+            </div>
+            <!-- Vùng chi tiết sản phẩm -->
+            <div class="item-details-header">
+                <h3>Chi tiết sản phẩm</h3>
+                <button type="button" id="add-product-btn">+ Thêm SP</button>
+            </div>
+            <div class="item-details" id="item-details">
+
+            </div>
+            <!-- Vùng tổng kết -->
+            <div class="order-summary">
+                <span>Tổng tiền đơn hàng</span>
+                <span id="order-total-display">0 đ</span>
+            </div>
+            <!-- VÙng các nút hành động -->
+            <div class="form-group order-actions">
+                <button type="submit" id="save-draft-btn">Lưu lại</button>
+                <button type="button" id="confirm-order-btn">Xác nhận đơn hàng</button>
+                <button type="button" id="confirm-receive-btn">Xác nhận nhập kho</button>
+                <button type="button" id="back-to-list-btn">Quay về danh sách</button>
+            </div>
+
+        </form>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>STT</th>
+                <th>Mã đơn hàng</th>
+                <th>Tên nhà cung cấp</th>
+                <th>Ngày mua hàng</th>
+                <th>Nhân viên phụ trách</th>
+                <th>Tổng tiền</th>
+                <th>Trạng thái</th>
+            </tr>
+        </thead>
+        <tbody id="tbody">
+        </tbody>
+    </table>
+    <script>
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            window.location.href = 'login.html';
+        });
+
+        const createButton = document.getElementById('new-order-btn');
+        const createFormBox = document.getElementById('order-form-box');
+        createButton.addEventListener('click', () => {
+            if (createFormBox.style.display === 'none') {
+                createFormBox.style.display = 'block';
+            } else {
+                createFormBox.style.display = 'none'
+            }
+        });
+
+        async function getOrders() {
+            try {
+                const response = await fetch("http://localhost:3000/purchaseOrders");
+                if (!response.ok) {
+                    throw new Error(`HTTP Error, status: ${response.status}`)
+                }
+                const data = await response.json();
+                console.log(data);
+                var tbody = document.getElementById("tbody");
+                var html = "";
+                data.forEach((order, index) => {
+                    html += `
+                   <tr>
+                        <td>${index + 1}</td>
+                        <td>${order.code}</td>
+                        <td>${order.supplierName}</td>
+                        <td>${order.purchaseDate}</td>
+                        <td>${order.employeeName}</td>
+                        <td class="amount-cell">${order.totalAmount}</td>
+                        <td>${order.status}</td>
+                    </tr>
+            `
+                })
+                tbody.innerHTML = html;
+                allOrders = data;
+
+            } catch (err) {
+                console.error("Lỗi fetch API: ", err)
+            }
+        }
+        let allOrders = [];
+        getOrders();
+
+        // Chọn nhà cung cấp
+        const supplierSelect = document.getElementById("order-supplier");
+
+        async function getSuppliers() {
+            try {
+                const response = await fetch("http://localhost:3000/suppliers");
+
+                if (!response.ok) {
+                    throw new Error("Không thể lấy danh sách nhà cung cấp");
+                }
+
+                const suppliers = await response.json();
+
+                supplierSelect.innerHTML = `
+            <option value="">-- Chọn nhà cung cấp --</option>
+            ${suppliers
+                        .map(
+                            supplier => `
+                        <option value="${supplier.id}">
+                            ${supplier.name}
+                        </option>
+                    `
+                        )
+                        .join("")}
+        `;
+            } catch (error) {
+                console.error(error);
+
+                supplierSelect.innerHTML = `
+            <option value="">Không thể tải nhà cung cấp</option>
+        `;
+            }
+        }
+        getSuppliers();
+
+        //Chi tiết sản phẩm
+
+        const itemDetails = document.getElementById("item-details");
+        const addProductButton = document.getElementById("add-product-btn");
+        const orderTotalInput = document.getElementById("order-total");
+        const orderTotalDisplay = document.getElementById("order-total-display");
+
+        let productList = [];
+
+        // Lấy danh sách sản phẩm từ API
+        async function getProducts() {
+            try {
+                const response = await fetch("http://localhost:3000/products");
+
+                if (!response.ok) {
+                    throw new Error(
+                        `Không thể lấy danh sách sản phẩm, status: ${response.status}`
+                    );
+                }
+
+                productList = await response.json();
+
+                // Sau khi tải sản phẩm, tạo dòng sản phẩm đầu tiên
+                addProductRow();
+            } catch (error) {
+                console.error("Lỗi lấy danh sách sản phẩm:", error);
+                alert("Không thể tải danh sách sản phẩm");
+            }
+        }
+
+        // Tạo các option mã sản phẩm
+        function createProductOptions() {
+            return productList
+                .map(product => {
+                    // Nếu dữ liệu có product.code thì dùng code,
+                    // nếu không có thì dùng product.id làm mã sản phẩm
+                    const productCode = product.code ?? product.id;
+
+                    return `
+                <option value="${product.id}">
+                    ${productCode}
+                </option>
+            `;
+                })
+                .join("");
+        }
+
+        // Thêm một dòng sản phẩm
+        function addProductRow() {
+            const productRow = document.createElement("div");
+
+            productRow.classList.add("product-row");
+
+            productRow.innerHTML = `
+        <select class="product-code" required>
+            <option value="">-- Mã SP --</option>
+            ${createProductOptions()}
+        </select>
+
+        <input
+            type="text"
+            class="product-name"
+            placeholder="Tên sản phẩm"
+            readonly
+        >
+
+        <input
+            type="number"
+            class="product-quantity"
+            placeholder="Số lượng"
+            min="1"
+            value="1"
+            required
+        >
+
+        <input
+            type="number"
+            class="product-price"
+            placeholder="Đơn giá"
+            min="0"
+            value="0"
+            required
+        >
+
+        <input
+            type="text"
+            class="total-price"
+            placeholder="Thành tiền"
+            value="0"
+            readonly
+        >
+
+        <button
+            type="button"
+            class="remove-product-btn"
+        >
+            Xóa
+        </button>
+    `;
+
+            itemDetails.appendChild(productRow);
+        }
+
+        // Tính thành tiền của một dòng
+        function calculateRowTotal(productRow) {
+            const quantityInput =
+                productRow.querySelector(".product-quantity");
+
+            const priceInput =
+                productRow.querySelector(".product-price");
+
+            const totalInput =
+                productRow.querySelector(".total-price");
+
+            const quantity = Number(quantityInput.value) || 0;
+            const price = Number(priceInput.value) || 0;
+
+            const lineTotal = quantity * price;
+
+            totalInput.value = lineTotal.toLocaleString("vi-VN");
+
+            calculateOrderTotal();
+        }
+
+        // Tính tổng tiền của toàn bộ đơn hàng
+        function calculateOrderTotal() {
+            const productRows =
+                itemDetails.querySelectorAll(".product-row");
+
+            let orderTotal = 0;
+
+            productRows.forEach(productRow => {
+                const quantity = Number(
+                    productRow.querySelector(".product-quantity").value
+                ) || 0;
+
+                const price = Number(
+                    productRow.querySelector(".product-price").value
+                ) || 0;
+
+                orderTotal += quantity * price;
+            });
+
+            orderTotalInput.value =
+                orderTotal.toLocaleString("vi-VN");
+
+            orderTotalDisplay.textContent =
+                `${orderTotal.toLocaleString("vi-VN")} đ`;
+
+            return orderTotal;
+        }
+
+        // Nhấn nút + để thêm dòng
+        addProductButton.addEventListener("click", function () {
+            addProductRow();
+        });
+
+        // Xử lý sự kiện cho các dòng sản phẩm
+        itemDetails.addEventListener("change", function (event) {
+            if (!event.target.classList.contains("product-code")) {
+                return;
+            }
+
+            const productSelect = event.target;
+            const productRow = productSelect.closest(".product-row");
+
+            const nameInput =
+                productRow.querySelector(".product-name");
+
+            const priceInput =
+                productRow.querySelector(".product-price");
+
+            const selectedProduct = productList.find(product => {
+                return String(product.id) === productSelect.value;
+            });
+
+            if (selectedProduct) {
+                nameInput.value = selectedProduct.name ?? "";
+
+                // Có thể dùng purchasePrice hoặc price tùy dữ liệu API
+                priceInput.value =
+                    selectedProduct.purchasePrice ??
+                    selectedProduct.price ??
+                    0;
+            } else {
+                nameInput.value = "";
+                priceInput.value = 0;
+            }
+
+            calculateRowTotal(productRow);
+        });
+
+        // Khi thay đổi số lượng hoặc đơn giá
+        itemDetails.addEventListener("input", function (event) {
+            const isQuantity =
+                event.target.classList.contains("product-quantity");
+
+            const isPrice =
+                event.target.classList.contains("product-price");
+
+            if (!isQuantity && !isPrice) {
+                return;
+            }
+
+            const productRow = event.target.closest(".product-row");
+
+            calculateRowTotal(productRow);
+        });
+
+        // Xóa dòng sản phẩm
+        itemDetails.addEventListener("click", function (event) {
+            if (!event.target.classList.contains("remove-product-btn")) {
+                return;
+            }
+
+            const productRow = event.target.closest(".product-row");
+            const numberOfRows =
+                itemDetails.querySelectorAll(".product-row").length;
+
+            if (numberOfRows === 1) {
+                // Nếu chỉ còn một dòng thì làm trống thay vì xóa
+                productRow.querySelector(".product-code").value = "";
+                productRow.querySelector(".product-name").value = "";
+                productRow.querySelector(".product-quantity").value = 1;
+                productRow.querySelector(".product-price").value = 0;
+                productRow.querySelector(".total-price").value = 0;
+            } else {
+                productRow.remove();
+            }
+
+            calculateOrderTotal();
+        });
+
+        // Chạy khi tải trang
+        getProducts();
+
+        const createForm = document.getElementById('new-order-form');
+        const confirmOrderButton = document.getElementById('confirm-order-btn');
+        const confirmReceiveButton = document.getElementById('confirm-receive-btn');
+        const backToListButton = document.getElementById('back-to-list-btn');
+
+
+
+
+
+
+        async function draftOrder() {
+            const orderSupplier = document.getElementById('order-supplier');
+            const orderStaff = document.getElementById('order-staff');
+            const orderDate = document.getElementById('order-date');
+            const orderNote = document.getElementById('order-note');
+
+            const selectedOption = orderSupplier.options[orderSupplier.selectedIndex];
+            const supplierName = selectedOption ? selectedOption.textContent.trim() : "";
+
+            const productRows = itemDetails.querySelectorAll('.product-row');
+            const items = [];
+
+            productRows.forEach(row => {
+                const productId = row.querySelector('.product-code').value;
+                const productName = row.querySelector('.product-name').value;
+                const quantity = row.querySelector('.product-quantity').value;
+                const price = row.querySelector('.product-price').value;
+
+                if (productId && quantity > 0) {
+                    items.push({
+                        productId,
+                        productName,
+                        quantity,
+                        price,
+                        lineTotal: quantity * price
+                    });
+                }
+            });
+            const orderTotal = calculateOrderTotal();
+            const newOrder = {
+                code: `PO-${Date.now()}`,
+                supplierId: orderSupplier.value,
+                supplierName,
+                employeeName: orderStaff.value,
+                purchaseDate: orderDate.value,
+                note: orderNote.value,
+                items,
+                totalAmount: orderTotal,
+                status: "Bản nháp"
+            };
+            try {
+                const response = await fetch("http://localhost:3000/purchaseOrders", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(newOrder)
+                });
+
+
+                if (!response.ok) {
+                    throw new Error(`HTTP Error, status: ${response.status}`);
+                }
+
+                alert("Lưu đơn hàng thành công");
+                createFormBox.style.display = "none";
+                getOrders(); // refresh bảng
+            } catch (error) {
+                console.error("Lỗi lưu đơn hàng:", error);
+                alert("Không thể lưu đơn hàng");
+            }
+        };
+        createForm.addEventListener('submit', function (event) {
+                event.preventDefault();
+                draftOrder();
+        })
+
+
+    </script>
+</body>
+
+</html>
