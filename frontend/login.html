@@ -38,21 +38,20 @@
             fetch(`http://localhost:3000/users?email=${loginEmail}`)
                 .then(response => response.json())
                 .then(users => {
-                    if (users.length === 0) {
-                        message.textContent = 'No account found with that email';
+                    if (users.length === 0 || users[0].password !== loginPassword) {
+                        message.textContent = 'Tên đăng nhập hoặc mật khẩu không đúng';
                         return;
                     }
                     const user = users[0];
-                    if (user.password !== loginPassword) {
-                        message.textContent = 'Incorrect password';
-                        return;
-                    }
-                    message.textContent = `Login successful, welcome ${user.fullname}`;
-                    window.location.href="products.html";
+                    message.textContent = `Đăng nhập thành công, chào ${user.fullname}`;
+                    setTimeout(() => {
+                        window.location.href = "orders.html";
+                    }, 800);
+                    
                 })
                 .catch(err => {
                     console.error('Login error:', err);
-                    message.textContent = 'Something went wrong, please try again';
+                    message.textContent = 'Đã xảy ra lỗi, vui lòng thử lại';
                 });
         });
     </script>
