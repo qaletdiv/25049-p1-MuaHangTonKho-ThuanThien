@@ -80,6 +80,7 @@
                 <th>Mã sản phẩm</th>
                 <th>Tên sản phẩm</th>
                 <th>Hình ảnh</th>
+                <th>Giá</th>
                 <th>Đơn vị tính</th>
                 <th>Thao tác</th>
             </tr>
@@ -122,6 +123,7 @@
                         <td>
                             <img src="${product.image}" alt="">
                         </td>
+                        <td class="amount-cell">${product.price.toLocaleString("vi-VN")} đ</td>
                         <td> ${product.unit}</td>
                         <td>
                             <button onClick="openEditForm('${product.id}')">Sửa</button>

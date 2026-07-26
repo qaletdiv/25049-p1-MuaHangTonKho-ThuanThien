@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Danh sách Đơn mua hàng</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 </head>
 
 <body>
@@ -101,6 +103,12 @@
         </tbody>
     </table>
     <script>
+        //Chuyển format ngày, tháng năm
+        function formatDate(isoDate) {
+            if (!isoDate) return "";
+            return new Date(isoDate).toLocaleDateString("vi-VN");
+        }
+
         document.getElementById('logout-btn').addEventListener('click', () => {
             window.location.href = 'login.html';
         });
@@ -113,6 +121,13 @@
             } else {
                 createFormBox.style.display = 'none'
             }
+        });
+
+        flatpickr("#order-date", {
+            dateFormat: "Y-m-d",
+            altInput: true,
+            altFormat: "d/m/Y",
+            allowInput: true
         });
 
         async function getOrders() {
@@ -131,9 +146,9 @@
                         <td>${index + 1}</td>
                         <td>${order.code}</td>
                         <td>${order.supplierName}</td>
-                        <td>${order.purchaseDate}</td>
+                        <td>${formatDate(order.purchaseDate)}</td>
                         <td>${order.employeeName}</td>
-                        <td class="amount-cell">${order.totalAmount}</td>
+                        <td class="amount-cell">${order.totalAmount.toLocaleString("vi-VN")} đ</td>
                         <td>${order.status}</td>
                     </tr>
             `
@@ -490,8 +505,8 @@
             }
         };
         createForm.addEventListener('submit', function (event) {
-                event.preventDefault();
-                draftOrder();
+            event.preventDefault();
+            draftOrder();
         })
 
 
