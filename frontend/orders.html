@@ -514,16 +514,20 @@
             productRows.forEach(row => {
                 const productId = row.querySelector('.product-code').value;
                 const productName = row.querySelector('.product-name').value;
-                const quantity = row.querySelector('.product-quantity').value;
-                const price = row.querySelector('.product-price').value;
+                const quantity = Number(row.querySelector('.product-quantity').value) || 0;
+                const unitPrice = Number(row.querySelector('.product-price').value) || 0;
 
                 if (productId && quantity > 0) {
+                    const matchedProduct = productList.find(product => String(product.id) === productId);
+                    const productCode = matchedProduct ? (matchedProduct.code ?? matchedProduct.id) : productId;
+
                     items.push({
                         productId,
+                        productCode,
                         productName,
                         quantity,
-                        price,
-                        lineTotal: quantity * price
+                        unitPrice,
+                        subtotal: quantity * unitPrice
                     });
                 }
             });
