@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tra cứu tồn kho</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav>
+        <ul>
+            <li><a href="orders.html">Đơn mua hàng</a></li>
+            <li><a href="products.html" class="active">Sản phẩm</a></li>
+            <li><a href="suppliers.html">Nhà cung cấp</a></li>
+            <li><a href="inventory.html">Tồn kho</a></li>
+        </ul>
+        <div id="user-box">
+            <span id="user-name">Nhân viên</span>
+            <button id="logout-btn">Đăng xuất</button>
+        </div>
+    </nav>
+    <h1>TRA CỨU TỒN KHO</h1>
+    <form class="filter-box" id="search-form">
+        <div class="form-group">
+            <label for="search-keyword">Nhập Mã hoặc Tên sản phẩm</label>
+            <input type="text" id="search-keyword" placeholder="Nhập mã hoặc tên sản phẩm">
+        </div>
+        <div class="filter-action">
+            <button type="submit" id="search-btn">Tìm kiếm</button>
+        </div>
+    </form>
+    <table>
+        <thead>
+            <tr>
+                <th>Mã sản phẩm</th>
+                <th>Tên sản phẩm</th>
+                <th>Số lượng tồn kho</th>
+            </tr>
+        </thead>
+        <tbody id="tbody">
+        </tbody>
+    </table>
+    <script>
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            window.location.href = 'login.html';
+        });
+        let allProducts = [];
+
+        function renderInventory(data) {
+            const tbody = document.getElementById('tbody');
+            let html = '';
+            data.forEach(product => {
+                html += `
+                    <tr>
+                        <td>${product.code}</td>
+                        <td>${product.name}</td>
+                        <td class="amount-cell">${(product.stock ?? 0).toLocaleString("vi-VN")}</td>
+                    </tr>
+                ;`
+            });
+            tbody.innerHTML = html;
+        }
+        async function getProducts() {
+            try {
+                const response = await fetch("http://localhost:3000/products");
+                if (!response.ok) {
+                    throw new Error(`HTTP error, status: ${response.status}`);
+                }
+                const data = await response.json();
+                allProducts = data;
+                renderInventory(data);
+            } catch (err) {
+                console.error("Lỗi fetch API: ", err);
+            }
+        }
+        getProducts();
+        const searchForm = document.getElementById('search-form');
+        searchForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const keyword = document.getElementById('search-keyword').value.trim().toLowerCase();
+            if (!keyword) {
+                renderInventory(allProducts);
+                return;
+            }
+
+            const filtered = allProducts.filter(product => {
+                const matchCode = product.code.toLowerCase().includes(keyword);
+                const matchName = product.name.toLowerCase().includes(keyword);
+                return matchCode || matchName;
+            });
+            renderInventory(filtered);
+        });
+    </script>
+</body>
+
+</html>
