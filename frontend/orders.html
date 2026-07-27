@@ -108,7 +108,18 @@
             if (!isoDate) return "";
             return new Date(isoDate).toLocaleDateString("vi-VN");
         }
-
+        
+        // Chuyển màu "Trạng thái" đơn hàng
+        function getStatusClass(status) {
+            switch (status) {
+                case 'Bản nháp':
+                    return 'status-draft';
+                case 'Đã xác nhận':
+                    return 'status-confirmed';
+                case 'Đã nhập kho':
+                    return 'status-received';
+            }
+        }
         document.getElementById('logout-btn').addEventListener('click', () => {
             window.location.href = 'login.html';
         });
@@ -116,20 +127,45 @@
         const createButton = document.getElementById('new-order-btn');
         const createFormBox = document.getElementById('order-form-box');
         createButton.addEventListener('click', () => {
-            if (createFormBox.style.display === 'none') {
+            editingOrderId = null; // chuyển về chế độ tạo mới
+            createForm.reset();
+            itemDetails.innerHTML = '';
+            addProductRow();
+            orderTotalDisplay.textContent = '0 đ';
+
+            if (createFormBox.style.display === 'none' || createFormBox.style.display === '') {
                 createFormBox.style.display = 'block';
             } else {
-                createFormBox.style.display = 'none'
+                createFormBox.style.display = 'none';
             }
+            applyFormState(null);
         });
 
-        flatpickr("#order-date", {
+        const datePicker = flatpickr("#order-date", {
             dateFormat: "Y-m-d",
             altInput: true,
             altFormat: "d/m/Y",
             allowInput: true
         });
-
+        // tạo bảng dữ liệu
+        function renderOrders(data) {
+            var tbody = document.getElementById("tbody");
+            var html = "";
+            data.forEach((order, index) => {
+                html += `
+                   <tr onclick="viewOrderDetail('${order.id}')">
+                        <td>${index + 1}</td>
+                        <td>${order.code}</td>
+                        <td>${order.supplierName}</td>
+                        <td>${formatDate(order.purchaseDate)}</td>
+                        <td>${order.employeeName}</td>
+                        <td class="amount-cell">${order.totalAmount.toLocaleString("vi-VN")} đ</td>
+                        <td><span class="status-badge ${getStatusClass(order.status)}">${order.status}</span></td>
+                    </tr>
+            `
+            })
+            tbody.innerHTML = html;
+        }
         async function getOrders() {
             try {
                 const response = await fetch("http://localhost:3000/purchaseOrders");
@@ -138,31 +174,31 @@
                 }
                 const data = await response.json();
                 console.log(data);
-                var tbody = document.getElementById("tbody");
-                var html = "";
-                data.forEach((order, index) => {
-                    html += `
-                   <tr>
-                        <td>${index + 1}</td>
-                        <td>${order.code}</td>
-                        <td>${order.supplierName}</td>
-                        <td>${formatDate(order.purchaseDate)}</td>
-                        <td>${order.employeeName}</td>
-                        <td class="amount-cell">${order.totalAmount.toLocaleString("vi-VN")} đ</td>
-                        <td>${order.status}</td>
-                    </tr>
-            `
-                })
-                tbody.innerHTML = html;
-                allOrders = data;
 
+                allOrders = data;
+                renderOrders(data);
             } catch (err) {
                 console.error("Lỗi fetch API: ", err)
             }
         }
         let allOrders = [];
+        let editingOrderId = null;
         getOrders();
+        // Tìm kiếm
+        const filterForm = document.getElementById('filter-form');
+        filterForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const codeFilter = document.getElementById('filter-code').value.trim().toLowerCase();
+            const supplierFilter = document.getElementById('filter-supplier').value.trim().toLowerCase();
 
+            const filtered = allOrders.filter(order => {
+                const matchCode = order.code.toLowerCase().includes(codeFilter);
+                const matchSupplier = order.supplierName.toLowerCase().includes(supplierFilter);
+                return matchCode && matchSupplier;
+            });
+
+            renderOrders(filtered);
+        });
         // Chọn nhà cung cấp
         const supplierSelect = document.getElementById("order-supplier");
 
@@ -439,12 +475,31 @@
         const confirmReceiveButton = document.getElementById('confirm-receive-btn');
         const backToListButton = document.getElementById('back-to-list-btn');
 
+        // Kiểm tra đơn hàng trước khi "Lưu lại"
+        function validateOrderForm() {
+            const supplierId = document.getElementById('order-supplier').value;
+            const staff = document.getElementById('order-staff').value.trim();
+            const date = document.getElementById('order-date').value;
 
+            if (!supplierId) {
+                alert('Vui lòng chọn nhà cung cấp');
+                return false;
+            }
+            if (!staff) {
+                alert('Vui lòng nhập nhân viên phụ trách');
+                return false;
+            }
+            if (!date) {
+                alert('Vui lòng chọn ngày mua hàng');
+                return false;
+            }
+            return true;
+        }
 
-
-
-
+        // Lưu lại đơn hàng ("Nháp")
         async function draftOrder() {
+            if (!validateOrderForm()) return;
+
             const orderSupplier = document.getElementById('order-supplier');
             const orderStaff = document.getElementById('order-staff');
             const orderDate = document.getElementById('order-date');
@@ -472,25 +527,45 @@
                     });
                 }
             });
-            const orderTotal = calculateOrderTotal();
-            const newOrder = {
-                code: `PO-${Date.now()}`,
-                supplierId: orderSupplier.value,
-                supplierName,
-                employeeName: orderStaff.value,
-                purchaseDate: orderDate.value,
-                note: orderNote.value,
-                items,
-                totalAmount: orderTotal,
-                status: "Bản nháp"
-            };
-            try {
-                const response = await fetch("http://localhost:3000/purchaseOrders", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(newOrder)
-                });
 
+            const orderTotal = calculateOrderTotal();
+
+            try {
+                let response;
+
+                if (editingOrderId) {
+                    // Cập nhật đơn đã tồn tại (giữ nguyên status, không đổi)
+                    response = await fetch(`http://localhost:3000/purchaseOrders/${editingOrderId}`, {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            supplierId: orderSupplier.value,
+                            supplierName,
+                            employeeName: orderStaff.value,
+                            purchaseDate: orderDate.value,
+                            note: orderNote.value,
+                            items,
+                            totalAmount: orderTotal
+                        })
+                    });
+                } else {
+                    // Tạo mới
+                    response = await fetch("http://localhost:3000/purchaseOrders", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            code: `PO-${Date.now()}`,
+                            supplierId: orderSupplier.value,
+                            supplierName,
+                            employeeName: orderStaff.value,
+                            purchaseDate: orderDate.value,
+                            note: orderNote.value,
+                            items,
+                            totalAmount: orderTotal,
+                            status: "Bản nháp"
+                        })
+                    });
+                }
 
                 if (!response.ok) {
                     throw new Error(`HTTP Error, status: ${response.status}`);
@@ -498,18 +573,152 @@
 
                 alert("Lưu đơn hàng thành công");
                 createFormBox.style.display = "none";
-                getOrders(); // refresh bảng
+                getOrders();
             } catch (error) {
                 console.error("Lỗi lưu đơn hàng:", error);
                 alert("Không thể lưu đơn hàng");
             }
-        };
+        }
         createForm.addEventListener('submit', function (event) {
             event.preventDefault();
             draftOrder();
         })
 
+        // Xác nhận đơn hàng
+        confirmOrderButton.addEventListener('click', async () => {
+            if (!editingOrderId) return; // an toàn: không cho xác nhận khi đang ở chế độ tạo mới
 
+            const confirmed = confirm('Bạn có chắc chắn muốn xác nhận đơn hàng này?');
+            if (!confirmed) return;
+
+            try {
+                const response = await fetch(`http://localhost:3000/purchaseOrders/${editingOrderId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: 'Đã xác nhận' })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP Error, status: ${response.status}`);
+                }
+
+                alert('Xác nhận đơn hàng thành công');
+                await getOrders(); // load lại danh sách để lấy status mới
+
+                const updatedOrder = allOrders.find(o => o.id === editingOrderId);
+                applyFormState(updatedOrder); // cập nhật lại giao diện khóa/mở theo status mới
+            } catch (error) {
+                console.error('Lỗi xác nhận đơn hàng:', error);
+                alert('Không thể xác nhận đơn hàng');
+            }
+        });
+        // Nhập kho 
+        confirmReceiveButton.addEventListener('click', async () => {
+            if (!editingOrderId) return;
+
+            const order = allOrders.find(o => o.id === editingOrderId);
+            if (!order) return;
+
+            const confirmed = confirm('Xác nhận nhập kho đơn hàng này? Tồn kho sẽ được cập nhật.');
+            if (!confirmed) return;
+
+            try {
+                // Bước 1: cộng tồn kho cho từng sản phẩm trong đơn
+                for (const item of order.items) {
+                    const productRes = await fetch(`http://localhost:3000/products/${item.productId}`);
+                    if (!productRes.ok) throw new Error(`Không tìm thấy sản phẩm ${item.productId}`);
+                    const product = await productRes.json();
+
+                    const currentStock = Number(product.stock) || 0;
+                    const addQty = Number(item.quantity) || 0;
+
+                    const updateRes = await fetch(`http://localhost:3000/products/${item.productId}`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ stock: currentStock + addQty })
+                    });
+                    if (!updateRes.ok) throw new Error(`Lỗi cập nhật tồn kho sản phẩm ${item.productId}`);
+                }
+
+                // Bước 2: đổi trạng thái đơn hàng
+                const statusRes = await fetch(`http://localhost:3000/purchaseOrders/${editingOrderId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: 'Đã nhập kho' })
+                });
+                if (!statusRes.ok) throw new Error('Lỗi cập nhật trạng thái đơn hàng');
+
+                alert('Nhập kho thành công');
+                await getOrders();
+
+                const updatedOrder = allOrders.find(o => o.id === editingOrderId);
+                applyFormState(updatedOrder);
+            } catch (error) {
+                console.error('Lỗi khi nhập kho:', error);
+                alert('Có lỗi xảy ra khi nhập kho, vui lòng kiểm tra lại');
+            }
+        });
+        // Trở lại danh sách đơn hàng
+        backToListButton.addEventListener('click', () => {
+            createFormBox.style.display = 'none';
+        });
+        // Chi tiết đơn hàng
+        function viewOrderDetail(orderId) {
+            const order = allOrders.find(o => o.id === orderId);
+            if (!order) return;
+
+            editingOrderId = order.id; // đánh dấu đang ở chế độ xem/sửa
+
+            document.getElementById('order-supplier').value = order.supplierId;
+            document.getElementById('order-staff').value = order.employeeName;
+            document.getElementById('order-date').value = order.purchaseDate;
+            document.getElementById('order-note').value = order.note || '';
+
+            // Điền lại các dòng sản phẩm
+            itemDetails.innerHTML = '';
+            order.items.forEach(item => {
+                addProductRow();
+                const rows = itemDetails.querySelectorAll('.product-row');
+                const lastRow = rows[rows.length - 1];
+                lastRow.querySelector('.product-code').value = item.productId;
+                lastRow.querySelector('.product-name').value = item.productName;
+                lastRow.querySelector('.product-quantity').value = item.quantity;
+                lastRow.querySelector('.product-price').value = item.price ?? item.unitPrice ?? 0;
+                calculateRowTotal(lastRow);
+            });
+
+            createFormBox.style.display = 'block';
+            applyFormState(order);
+        }
+        function applyFormState(order) {
+            // order = null nghĩa là đang ở chế độ Tạo mới -> luôn cho sửa
+            const isEditable = !order || order.status === 'Bản nháp';
+
+            document.getElementById('order-supplier').disabled = !isEditable;
+            document.getElementById('order-staff').disabled = !isEditable;
+            document.getElementById('order-note').disabled = !isEditable;
+
+            // Khóa ô ngày (cần xử lý riêng vì có altInput của flatpickr)
+            datePicker.altInput.disabled = !isEditable;
+            datePicker.set('clickOpens', isEditable);
+
+            document.getElementById('add-product-btn').disabled = !isEditable;
+
+            document.querySelectorAll('#item-details select, #item-details input, #item-details button')
+                .forEach(el => el.disabled = !isEditable);
+
+            // Nút Lưu lại: chỉ hiện khi còn sửa được
+            document.getElementById('save-draft-btn').style.display = isEditable ? 'inline-block' : 'none';
+
+            // Xác nhận đơn hàng: chỉ hiện khi đơn đã tồn tại và đang ở Bản nháp
+            document.getElementById('confirm-order-btn').style.display =
+                (order && order.status === 'Bản nháp') ? 'inline-block' : 'none';
+
+            // Xác nhận nhập kho: chỉ hiện khi đơn đang ở Đã xác nhận
+            document.getElementById('confirm-receive-btn').style.display =
+                (order && order.status === 'Đã xác nhận') ? 'inline-block' : 'none';
+        }
+        
     </script>
 </body>
 

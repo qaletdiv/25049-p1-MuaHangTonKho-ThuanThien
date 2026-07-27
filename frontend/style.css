@@ -563,3 +563,28 @@ input:focus {
         flex-direction: column;
     }
 }
+
+/* Đổi màu trạng thái đơn hàng */
+.status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-draft {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.status-confirmed {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.status-received {
+    background: #dcfce7;
+    color: #15803d;
+}
