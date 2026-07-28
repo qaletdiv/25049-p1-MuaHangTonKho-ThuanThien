@@ -43,6 +43,7 @@
                         return;
                     }
                     const user = users[0];
+                    localStorage.setItem('currentUser',JSON.stringify(user));
                     message.textContent = `Đăng nhập thành công, chào ${user.fullname}`;
                     setTimeout(() => {
                         window.location.href = "orders.html";
