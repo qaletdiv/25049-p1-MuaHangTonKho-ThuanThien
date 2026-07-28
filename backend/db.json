@@ -34,7 +34,7 @@
       "image": "https://loremflickr.com/600/600/scarf,silk",
       "unit": "Piece",
       "price": 215000,
-      "stock": 0
+      "stock": 4
     },
     {
       "id": "5",
@@ -106,119 +106,6 @@
   ],
   "purchaseOrders": [
     {
-      "id": "1",
-      "code": "DMH001",
-      "supplierId": "1",
-      "supplierName": "Công ty TNHH Phát Tiến",
-      "purchaseDate": "2026-07-01",
-      "employeeId": "1",
-      "employeeName": "Nguyễn Văn A",
-      "totalAmount": 12500000,
-      "status": "Đã xác nhận",
-      "items": [
-        {
-          "productId": "1",
-          "productCode": "SP0010",
-          "productName": "Women's Midi Dress",
-          "quantity": 20,
-          "unitPrice": 625000,
-          "subtotal": 12500000
-        }
-      ]
-    },
-    {
-      "id": "2",
-      "code": "DMH002",
-      "supplierId": "2",
-      "supplierName": "Công ty CP Thiết Bị Số Việt",
-      "purchaseDate": "2026-07-03",
-      "employeeId": "2",
-      "employeeName": "Trần Thị B",
-      "totalAmount": 8400000,
-      "status": "Đã nhập kho",
-      "items": [
-        {
-          "productId": "2",
-          "productCode": "SP002",
-          "productName": "Men's Office Shirt",
-          "quantity": 30,
-          "unitPrice": 280000,
-          "subtotal": 8400000
-        }
-      ]
-    },
-    {
-      "id": "3",
-      "code": "DMH003",
-      "supplierId": "3",
-      "supplierName": "Công ty TNHH Âm Thanh Hình Ảnh HD",
-      "purchaseDate": "2026-07-05",
-      "employeeId": "3",
-      "employeeName": "Lê Văn C",
-      "totalAmount": 18750000,
-      "status": "Đã nhập kho",
-      "items": [
-        {
-          "productId": "1",
-          "productCode": "SP0010",
-          "productName": "Women's Midi Dress",
-          "quantity": 15,
-          "unitPrice": 650000,
-          "subtotal": 9750000
-        },
-        {
-          "productId": "2",
-          "productCode": "SP002",
-          "productName": "Men's Office Shirt",
-          "quantity": 30,
-          "unitPrice": 300000,
-          "subtotal": 9000000
-        }
-      ]
-    },
-    {
-      "id": "4",
-      "code": "DMH004",
-      "supplierId": "1",
-      "supplierName": "Công ty TNHH Phát Tiến",
-      "purchaseDate": "2026-07-08",
-      "employeeId": "2",
-      "employeeName": "Trần Thị B",
-      "totalAmount": 5600000,
-      "status": "Bản nháp",
-      "items": [
-        {
-          "productId": "2",
-          "productCode": "SP002",
-          "productName": "Men's Office Shirt",
-          "quantity": 20,
-          "unitPrice": 280000,
-          "subtotal": 5600000
-        }
-      ]
-    },
-    {
-      "id": "5",
-      "code": "DMH005",
-      "supplierId": "2",
-      "supplierName": "Công ty CP Thiết Bị Số Việt",
-      "purchaseDate": "2026-07-10",
-      "employeeId": "1",
-      "employeeName": "Nguyễn Văn A",
-      "totalAmount": 15600000,
-      "status": "Đã xác nhận",
-      "items": [
-        {
-          "productId": "1",
-          "productCode": "SP0010",
-          "productName": "Women's Midi Dress",
-          "quantity": 24,
-          "unitPrice": 650000,
-          "subtotal": 15600000
-        }
-      ]
-    },
-    {
       "code": "PO-1784598727649",
       "supplierId": "2",
       "supplierName": "Công ty CP Thiết Bị Số Việt",
@@ -289,7 +176,7 @@
         }
       ],
       "totalAmount": 2480000,
-      "status": "Bản nháp",
+      "status": "Đã xác nhận",
       "id": "8qSdTj76VVM"
     },
     {
@@ -318,6 +205,27 @@
       "totalAmount": 1997000,
       "status": "Bản nháp",
       "id": "Piq9iCVZK-k"
+    },
+    {
+      "code": "PO-1785198870313",
+      "supplierId": "3",
+      "supplierName": "Công ty TNHH Âm Thanh Hình Ảnh HD",
+      "employeeName": "Nguyễn Văn A",
+      "purchaseDate": "2026-07-27",
+      "note": "Đơn mới ",
+      "items": [
+        {
+          "productId": "4",
+          "productCode": "SP004",
+          "productName": "Women's Silk Scarf",
+          "quantity": 4,
+          "unitPrice": 215000,
+          "subtotal": 860000
+        }
+      ],
+      "totalAmount": 860000,
+      "status": "Đã nhập kho",
+      "id": "2f7OoSVXMw8"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
