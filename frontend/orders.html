@@ -289,7 +289,7 @@
 
             productRow.innerHTML = `
         <select class="product-code" required>
-            <option value="">-- Mã SP --</option>
+            <option value="">-Mã SP-</option>
             ${createProductOptions()}
         </select>
 
@@ -415,7 +415,6 @@
 
                 // Có thể dùng purchasePrice hoặc price tùy dữ liệu API
                 priceInput.value =
-                    selectedProduct.purchasePrice ??
                     selectedProduct.price ??
                     0;
             } else {
@@ -639,7 +638,9 @@
                     const updateRes = await fetch(`http://localhost:3000/products/${item.productId}`, {
                         method: 'PATCH',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ stock: currentStock + addQty })
+                        body: JSON.stringify({ 
+                            stock: currentStock + addQty
+                        })
                     });
                     if (!updateRes.ok) throw new Error(`Lỗi cập nhật tồn kho sản phẩm ${item.productId}`);
                 }
