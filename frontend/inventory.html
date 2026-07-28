@@ -31,7 +31,7 @@
             <button type="submit" id="search-btn">Tìm kiếm</button>
         </div>
     </form>
-    <table>
+    <table id="inventory-table" style="display: none;">
         <thead>
             <tr>
                 <th>Mã sản phẩm</th>
@@ -58,10 +58,11 @@
                         <td>${product.name}</td>
                         <td class="amount-cell">${(product.stock ?? 0).toLocaleString("vi-VN")}</td>
                     </tr>
-                ;`
+                `
             });
             tbody.innerHTML = html;
         }
+        const inventoryTable = document.getElementById('inventory-table');
         async function getProducts() {
             try {
                 const response = await fetch("http://localhost:3000/products");
@@ -70,18 +71,19 @@
                 }
                 const data = await response.json();
                 allProducts = data;
-                renderInventory(data);
             } catch (err) {
                 console.error("Lỗi fetch API: ", err);
             }
         }
         getProducts();
+
         const searchForm = document.getElementById('search-form');
         searchForm.addEventListener('submit', (event) => {
             event.preventDefault();
             const keyword = document.getElementById('search-keyword').value.trim().toLowerCase();
             if (!keyword) {
-                renderInventory(allProducts);
+                alert('Vui lòng nhập mã hoặc tên sản phẩm để tìm kiếm');
+                inventoryTable.style.display = 'none';
                 return;
             }
 
@@ -91,6 +93,7 @@
                 return matchCode || matchName;
             });
             renderInventory(filtered);
+            inventoryTable.style.display = 'table';
         });
     </script>
 </body>
