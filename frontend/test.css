@@ -1,22 +1,25 @@
-:root {
-    --color-primary: #2563eb;
-    --color-primary-hover: #1d4ed8;
-    --color-primary-soft: rgba(37, 99, 235, 0.1);
-    --color-danger: #dc2626;
+ @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap");
 
-    --color-bg: #f1f5f9;
+:root {
+    --color-primary: #2f4b7c;
+    --color-primary-hover: #22375d;
+    --color-primary-soft: rgba(47, 75, 124, 0.1);
+    --color-danger: #b0413e;
+
+    --color-bg: #f4f2ec;
     --color-surface: #ffffff;
-    --color-border: #e2e8f0;
-    --color-text: #1e293b;
-    --color-text-muted: #64748b;
-    --color-heading: #0f172a;
+    --color-border: #dfdac9;
+    --color-text: #23272f;
+    --color-text-muted: #6b6459;
+    --color-heading: #16233d;
 
     --radius-sm: 6px;
     --radius-lg: 14px;
 
-    --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.12);
+    --shadow-lg: 0 10px 30px rgba(22, 35, 61, 0.14);
 
-    --font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    --font-display: "Space Grotesk", "Segoe UI", sans-serif;
+    --font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
 }
 
 * {
@@ -43,11 +46,24 @@ body {
 #login-box {
     background: var(--color-surface);
     border: 1px solid var(--color-border);
+    border-top: 3px solid var(--color-heading);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-lg);
     padding: 36px 32px;
     width: 100%;
     max-width: 360px;
+}
+
+#login-box::before {
+    content: "QUẢN LÝ MUA HÀNG";
+    display: block;
+    text-align: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 1.5px;
+    color: var(--color-heading);
+    margin-bottom: 24px;
 }
 
 .field {
@@ -88,7 +104,9 @@ input:focus {
     color: #ffffff;
     border: none;
     border-radius: var(--radius-sm);
+    font-family: var(--font-display);
     font-weight: 600;
+    letter-spacing: 0.3px;
     font-size: 14px;
     cursor: pointer;
     transition: background-color 0.15s ease, transform 0.05s ease;
