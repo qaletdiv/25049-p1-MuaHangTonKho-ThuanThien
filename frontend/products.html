@@ -89,7 +89,14 @@
     </table>
 
     <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        } else {
+            document.getElementById('user-name').textContent = `Hello, ${currentUser.fullname}`;
+        }
         document.getElementById('logout-btn').addEventListener('click', () => {
+            localStorage.removeItem('currentUser');
             window.location.href = 'login.html';
         });
 
@@ -152,7 +159,8 @@
                 code,
                 name,
                 image,
-                unit
+                unit,
+                stock: 0
             };
             fetch('http://localhost:3000/products', {
                 method: 'POST',
@@ -199,7 +207,7 @@
                 unit : document.getElementById('edit-product-unit').value
             }
             fetch(`http://localhost:3000/products/${editingProductId}`, {
-                method: 'PUT',
+                method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(updateProduct)
             })
