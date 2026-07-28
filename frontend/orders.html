@@ -103,6 +103,12 @@
         </tbody>
     </table>
     <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        } else {
+            document.getElementById('user-name').textContent = `Hello, ${currentUser.fullname}`;
+        }
         //Chuyển format ngày, tháng năm
         function formatDate(isoDate) {
             if (!isoDate) return "";
@@ -121,6 +127,7 @@
             }
         }
         document.getElementById('logout-btn').addEventListener('click', () => {
+            localStorage.removeItem('currentUser');
             window.location.href = 'login.html';
         });
 
@@ -514,7 +521,7 @@
                 const productId = row.querySelector('.product-code').value;
                 const productName = row.querySelector('.product-name').value;
                 const quantity = Number(row.querySelector('.product-quantity').value) || 0;
-                const unitPrice = Number(row.querySelector('.product-price').value) || 0;
+                const price = Number(row.querySelector('.product-price').value) || 0;
 
                 if (productId && quantity > 0) {
                     const matchedProduct = productList.find(product => String(product.id) === productId);
@@ -525,8 +532,8 @@
                         productCode,
                         productName,
                         quantity,
-                        unitPrice,
-                        subtotal: quantity * unitPrice
+                        price,
+                        lineTotal: quantity * price
                     });
                 }
             });
@@ -688,7 +695,7 @@
                 lastRow.querySelector('.product-code').value = item.productId;
                 lastRow.querySelector('.product-name').value = item.productName;
                 lastRow.querySelector('.product-quantity').value = item.quantity;
-                lastRow.querySelector('.product-price').value = item.price ?? item.unitPrice ?? 0;
+                lastRow.querySelector('.product-price').value = item.price;
                 calculateRowTotal(lastRow);
             });
 
