@@ -17,7 +17,7 @@
             <li><a href="inventory.html">Tồn kho</a></li>
         </ul>
         <div id="user-box">
-            <span id="user-name">Nhân viên</span>
+            <span id="user-name"></span>
             <button id="logout-btn">Đăng xuất</button>
         </div>
     </nav>
@@ -43,7 +43,14 @@
         </tbody>
     </table>
     <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        } else {
+            document.getElementById('user-name').textContent = `Hello, ${currentUser.fullname}`;
+        }
         document.getElementById('logout-btn').addEventListener('click', () => {
+            localStorage.removeItem('currentUser');
             window.location.href = 'login.html';
         });
         let allProducts = [];
