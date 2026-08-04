@@ -5,15 +5,61 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login Page</title>
-    <link rel="stylesheet" href="test.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body class="page-login">
+    <div class="logo">
+        <svg class="login-logo-img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 120">
+            <!-- Định nghĩa các dải màu Gradient để tạo độ sâu 3D -->
+            <defs>
+                <linearGradient id="leftTGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#3B82F6" />
+                    <stop offset="100%" stop-color="#1E3A8A" />
+                </linearGradient>
+                <linearGradient id="rightTGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#22D3EE" />
+                    <stop offset="100%" stop-color="#0E7490" />
+                </linearGradient>
+            </defs>
+
+            <!-- Cụm biểu tượng TT + Khối Hộp -->
+            <g transform="translate(10, 5) scale(1.05)">
+
+                <!-- Chữ T Trái (Xanh dương đậm) tạo hình nửa khiên trái -->
+                <path d="M 10 24 L 47 24 L 47 39 L 29 39 L 29 67 L 47 77.8 L 47 92 L 10 69.8 Z" fill="url(#leftTGrad)"/>
+
+                <!-- Chữ T Phải (Xanh ngọc) tạo hình nửa khiên phải -->
+                <path d="M 90 24 L 53 24 L 53 39 L 71 39 L 71 67 L 53 77.8 L 53 92 L 90 69.8 Z" fill="url(#rightTGrad)"/>
+
+                <!-- KHỐI HỘP 3D Ở TRUNG TÂM -->
+                <!-- Mặt trên của hộp (Sáng nhất) -->
+                <polygon points="50,42 65,51 50,60 35,51" fill="#A5F3FC"/>
+                <!-- Mặt trái của hộp (Tông xanh dương) -->
+                <polygon points="35,51 50,60 50,75 35,66" fill="#2563EB"/>
+                <!-- Mặt phải của hộp (Tông xanh ngọc tối) -->
+                <polygon points="50,60 65,51 65,66 50,75" fill="#0891B2"/>
+
+            </g>
+
+            <!-- Cụm Chữ Thương Hiệu -->
+            <g transform="translate(130, 0)">
+                <!-- Tên Thương Hiệu -->
+                <text x="0" y="60" font-family="system-ui, -apple-system, sans-serif" font-size="44" font-weight="900" fill="currentColor" letter-spacing="1.5">THUẬN THIÊN</text>
+
+                <!-- Dải phân cách mỏng vát ngang -->
+                <line x1="2" y1="82" x2="80" y2="82" stroke="#9CA3AF" stroke-width="1.5" />
+
+                <!-- Khẩu Hiệu / Chức Năng -->
+                <text x="90" y="87" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#9CA3AF" letter-spacing="2">QUẢN LÝ KHO HÀNG</text>
+            </g>
+        </svg>
+    </div>
     <div id="login-box">
         <form id="login-form">
             <div class="field">
                 <label for="email">Email Đăng Nhập</label>
-                <input id="email" type="email" placeholder="Hãy nhập vào email">
+                <input id="email" type="text" placeholder="Hãy nhập vào email">
             </div>
             <div class="field">
                 <label for="password">Password Đăng Nhập</label>
@@ -28,27 +74,58 @@
     <script>
         const loginForm = document.getElementById('login-form');
         const message = document.getElementById('message');
+        function isPasswordStrong(password) {
+            const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/;
+            return regex.test(password);
+        }
+        function isValidEmail(email) {
+            const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return regex.test(email);
+        }
 
         loginForm.addEventListener('submit', (event) => {
             event.preventDefault();
-            const loginEmail = document.getElementById('email').value;
-            const loginPassword = document.getElementById('password').value;
+            const loginEmail = document.getElementById('email').value.trim();
+            const loginPassword = document.getElementById('password').value.trim();
             message.textContent = '';
-
+            message.className = '';
+            if (!loginEmail || !loginPassword) {
+                message.textContent = 'Vui lòng nhập đầy đủ email và mật khẩu';
+                message.className = 'error';
+                return;
+            }
+            if (!isValidEmail(loginEmail)) {
+                message.textContent = 'Email không đúng định dạng';
+                message.className = 'error';
+                return;
+            }
+            if (!isPasswordStrong(loginPassword)) {
+                message.textContent = 'Mật khẩu phải có ít nhất 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt';
+                message.className = 'error';
+                return;
+            }
             fetch(`http://localhost:3000/users?email=${loginEmail}`)
                 .then(response => response.json())
                 .then(users => {
                     if (users.length === 0 || users[0].password !== loginPassword) {
                         message.textContent = 'Tên đăng nhập hoặc mật khẩu không đúng';
+                        message.className = 'error';
                         return;
                     }
                     const user = users[0];
-                    localStorage.setItem('currentUser',JSON.stringify(user));
+                    const allowedRoles = ['admin', 'staff'];
+                    if (!allowedRoles.includes(user.role)) {
+                        message.textContent = `Tài khoản của bạn không có quyền truy cập hệ thống này`;
+                        message.className = 'error';
+                        return;
+                    }
+                    localStorage.setItem('currentUser', JSON.stringify(user));
                     message.textContent = `Đăng nhập thành công, chào ${user.fullname}`;
+                    message.className = 'success';
                     setTimeout(() => {
                         window.location.href = "orders.html";
                     }, 800);
-                    
+
                 })
                 .catch(err => {
                     console.error('Login error:', err);
