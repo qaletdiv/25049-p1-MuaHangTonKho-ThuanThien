@@ -10,17 +10,43 @@
 
 <body>
     <nav>
+        <div class="logo">
+            <svg class="logo-nav-img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 120">
+                <defs>
+                    <linearGradient id="leftTGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#3B82F6" />
+                        <stop offset="100%" stop-color="#1E3A8A" />
+                    </linearGradient>
+                    <linearGradient id="rightTGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#22D3EE" />
+                        <stop offset="100%" stop-color="#0E7490" />
+                    </linearGradient>
+                </defs>
+                <g transform="translate(10, 5) scale(1.05)">
+                    <path d="M 10 24 L 47 24 L 47 39 L 29 39 L 29 67 L 47 77.8 L 47 92 L 10 69.8 Z" fill="url(#leftTGrad)"/>
+                    <path d="M 90 24 L 53 24 L 53 39 L 71 39 L 71 67 L 53 77.8 L 53 92 L 90 69.8 Z" fill="url(#rightTGrad)"/>
+                    <polygon points="50,42 65,51 50,60 35,51" fill="#A5F3FC"/>
+                    <polygon points="35,51 50,60 50,75 35,66" fill="#2563EB"/>
+                    <polygon points="50,60 65,51 65,66 50,75" fill="#0891B2"/>
+                </g>
+                <g transform="translate(130, 0)">
+                    <text x="0" y="60" font-family="system-ui, -apple-system, sans-serif" font-size="44" font-weight="900" fill="currentColor" letter-spacing="1.5">THUẬN THIÊN</text>
+                    <line x1="2" y1="82" x2="80" y2="82" stroke="#9CA3AF" stroke-width="1.5" />
+                    <text x="90" y="87" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#9CA3AF" letter-spacing="2">QUẢN LÝ KHO HÀNG</text>
+                </g>
+            </svg>
+        </div>
         <ul>
             <li><a href="orders.html">Đơn mua hàng</a></li>
             <li><a href="products.html">Sản phẩm</a></li>
             <li><a href="suppliers.html" class="active">Nhà cung cấp</a></li>
             <li><a href="inventory.html">Tồn kho</a></li>
         </ul>
-        <div id="user-box">
-            <span id="user-name">Nhân viên</span>
-            <button id="logout-btn">Đăng xuất</button>
-        </div>
     </nav>
+    <div id="user-box">
+        <span id="user-name">Nhân viên</span>
+        <button id="logout-btn">Đăng xuất</button>
+    </div>
     <h1>DANH SÁCH NHÀ CUNG CẤP</h1>
     <button id="add-btn2">Thêm</button>
     <div class="form-box" id="add-form-box">
@@ -55,23 +81,23 @@
         <form id="edit-form-2">
             <h2>Form Sửa Nhà Cung Cấp</h2>
             <div class="form-group">
-                <label for="supplier-code">Mã NCC</label>
+                <label for="edit-supplier-code">Mã NCC</label>
                 <input type="text" id="edit-supplier-code">
             </div>
             <div class="form-group">
-                <label for="supplier-name">Tên NCC</label>
+                <label for="edit-supplier-name">Tên NCC</label>
                 <input type="text" id="edit-supplier-name">
             </div>
             <div class="form-group">
-                <label for="supplier-phone">Số điện thoại</label>
+                <label for="edit-supplier-phone">Số điện thoại</label>
                 <input type="text" id="edit-supplier-phone">
             </div>
             <div class="form-group">
-                <label for="supplier-email">Email</label>
+                <label for="edit-supplier-email">Email</label>
                 <input type="text" id="edit-supplier-email">
             </div>
             <div class="form-group">
-                <label for="supplier-address">Địa chỉ NCC</label>
+                <label for="edit-supplier-address">Địa chỉ NCC</label>
                 <input type="text" id="edit-supplier-address">
             </div>
             <div class="form-group">
@@ -154,11 +180,17 @@
         const form = document.getElementById('form');
         form.addEventListener('submit', (event) => {
             event.preventDefault();
-            const code = document.getElementById('supplier-code').value;
-            const name = document.getElementById('supplier-name').value;
-            const phone = document.getElementById('supplier-phone').value;
-            const email = document.getElementById('supplier-email').value;
-            const address = document.getElementById('supplier-address').value;
+            const code = document.getElementById('supplier-code').value.trim();
+            const name = document.getElementById('supplier-name').value.trim();
+            const phone = document.getElementById('supplier-phone').value.trim();
+            const email = document.getElementById('supplier-email').value.trim();
+            const address = document.getElementById('supplier-address').value.trim();
+
+            if (!code || !name || !phone) {
+                alert('Vui lòng nhập đầy đủ Mã NCC, Tên NCC và Số điện thoại');
+                return;
+            }
+
             const newSupplier = {
                 code,
                 name,
@@ -180,6 +212,9 @@
         });
 
         const deleteSup = (id) => {
+            const confirmed = confirm('Bạn có chắc chắn muốn xóa nhà cung cấp này?');
+            if (!confirmed) return;
+
             fetch(`http://localhost:3000/suppliers/${id}`, {
                 method: 'DELETE'
             })
@@ -204,19 +239,28 @@
         editForm.addEventListener('submit', (event) => {
             event.preventDefault();
             const updateSupplier = {
-                code : document.getElementById('edit-supplier-code').value,
-                name : document.getElementById('edit-supplier-name').value,
-                phone : document.getElementById('edit-supplier-phone').value,
-                email : document.getElementById('edit-supplier-email').value,
-                address : document.getElementById('edit-supplier-address').value
+                code : document.getElementById('edit-supplier-code').value.trim(),
+                name : document.getElementById('edit-supplier-name').value.trim(),
+                phone : document.getElementById('edit-supplier-phone').value.trim(),
+                email : document.getElementById('edit-supplier-email').value.trim(),
+                address : document.getElementById('edit-supplier-address').value.trim()
             }
+
+            if (!updateSupplier.code || !updateSupplier.name || !updateSupplier.phone) {
+                alert('Vui lòng nhập đầy đủ Mã NCC, Tên NCC và Số điện thoại');
+                return;
+            }
+
             fetch(`http://localhost:3000/suppliers/${editingSupplierId}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(updateSupplier)
             })
                 .then(response => response.json())
-                .then(data => console.log(data));
+                .then(() => {
+                    editFormBox.style.display = 'none';
+                    GetData();
+                });
         })
     </script>
 </body>
