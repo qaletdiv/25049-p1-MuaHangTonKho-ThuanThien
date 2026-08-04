@@ -9,7 +9,7 @@
     },
     {
       "code": "SP002",
-      "name": "Áo Sơ Mi Nam Mới",
+      "name": "Áo Sơ Mi Nam",
       "image": "https://loremflickr.com/600/600/shirt",
       "unit": "Cái",
       "id": "2"
@@ -78,7 +78,7 @@
       "id": "1",
       "fullname": "Nguyễn Văn A",
       "email": "admin@example.com",
-      "password": "123456",
+      "password": "Admin@2026",
       "role": "admin"
     },
     {
@@ -94,6 +94,13 @@
       "email": "user2@example.com",
       "password": "123456",
       "role": "user"
+    },
+    {
+      "id": "4",
+      "fullname": "Phạm Thị D",
+      "email": "staff1@example.com",
+      "password": "Staff@123",
+      "role": "staff"
     }
   ],
   "purchaseOrders": [
@@ -121,7 +128,7 @@
         }
       ],
       "totalAmount": 895000,
-      "status": "Bản nháp",
+      "status": "Đã xác nhận",
       "id": "BtRUv12IEac"
     },
     {
@@ -188,7 +195,7 @@
         },
         {
           "productId": "2",
-          "productName": "Áo Sơ Mi Công Sở Nam",
+          "productName": "Áo Sơ Mi Nam Mới",
           "quantity": "3",
           "price": "459000",
           "lineTotal": 1377000
@@ -261,16 +268,16 @@
           "productCode": "SP001",
           "productName": "Đầm Midi Nữ",
           "quantity": 10,
-          "unitPrice": 350000,
-          "subtotal": 3500000
+          "price": 350000,
+          "lineTotal": 3500000
         },
         {
           "productId": "6",
           "productCode": "SP006",
           "productName": "Giày Sneaker Trẻ Em",
           "quantity": 15,
-          "unitPrice": 300000,
-          "subtotal": 4500000
+          "price": 300000,
+          "lineTotal": 4500000
         }
       ],
       "totalAmount": 8000000,
