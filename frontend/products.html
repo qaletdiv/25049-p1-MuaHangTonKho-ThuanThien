@@ -10,17 +10,43 @@
 
 <body>
     <nav>
+        <div class="logo">
+            <svg class="logo-nav-img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 120">
+                <defs>
+                    <linearGradient id="leftTGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#3B82F6" />
+                        <stop offset="100%" stop-color="#1E3A8A" />
+                    </linearGradient>
+                    <linearGradient id="rightTGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#22D3EE" />
+                        <stop offset="100%" stop-color="#0E7490" />
+                    </linearGradient>
+                </defs>
+                <g transform="translate(10, 5) scale(1.05)">
+                    <path d="M 10 24 L 47 24 L 47 39 L 29 39 L 29 67 L 47 77.8 L 47 92 L 10 69.8 Z" fill="url(#leftTGrad)"/>
+                    <path d="M 90 24 L 53 24 L 53 39 L 71 39 L 71 67 L 53 77.8 L 53 92 L 90 69.8 Z" fill="url(#rightTGrad)"/>
+                    <polygon points="50,42 65,51 50,60 35,51" fill="#A5F3FC"/>
+                    <polygon points="35,51 50,60 50,75 35,66" fill="#2563EB"/>
+                    <polygon points="50,60 65,51 65,66 50,75" fill="#0891B2"/>
+                </g>
+                <g transform="translate(130, 0)">
+                    <text x="0" y="60" font-family="system-ui, -apple-system, sans-serif" font-size="44" font-weight="900" fill="currentColor" letter-spacing="1.5">THUẬN THIÊN</text>
+                    <line x1="2" y1="82" x2="80" y2="82" stroke="#9CA3AF" stroke-width="1.5" />
+                    <text x="90" y="87" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#9CA3AF" letter-spacing="2">QUẢN LÝ KHO HÀNG</text>
+                </g>
+            </svg>
+        </div>
         <ul>
             <li><a href="orders.html">Đơn mua hàng</a></li>
             <li><a href="products.html" class="active">Sản phẩm</a></li>
             <li><a href="suppliers.html">Nhà cung cấp</a></li>
             <li><a href="inventory.html">Tồn kho</a></li>
         </ul>
-        <div id="user-box">
-            <span id="user-name">Nhân viên</span>
-            <button id="logout-btn">Đăng xuất</button>
-        </div>
     </nav>
+    <div id="user-box">
+        <span id="user-name">Nhân viên</span>
+        <button id="logout-btn">Đăng xuất</button>
+    </div>
     <h1>ADMIN QUẢN LÝ SẢN PHẨM</h1>
     <button id="add-btn1">Thêm</button>
     <div class="form-box" id="add-form-box">
@@ -52,19 +78,19 @@
         <form id="edit-form">
             <h2>Form Sửa Sản Phẩm</h2>
             <div class="form-group">
-                <label for="product-code">Mã sản phẩm</label>
+                <label for="edit-product-code">Mã sản phẩm</label>
                 <input type="text" id="edit-product-code">
             </div>
             <div class="form-group">
-                <label for="product-name">Tên sản phẩm</label>
+                <label for="edit-product-name">Tên sản phẩm</label>
                 <input type="text" id="edit-product-name">
             </div>
             <div class="form-group">
-                <label for="product-image">Hình ảnh sản phẩm</label>
+                <label for="edit-product-image">Hình ảnh sản phẩm</label>
                 <input type="text" id="edit-product-image">
             </div>
             <div class="form-group">
-                <label for="product-unit">Đơn vị tính</label>
+                <label for="edit-product-unit">Đơn vị tính</label>
                 <input type="text" id="edit-product-unit">
             </div>
             
@@ -150,10 +176,15 @@
         const form = document.getElementById('form');
         form.addEventListener('submit', (event) => {
             event.preventDefault();
-            const code = document.getElementById('product-code').value;
-            const name = document.getElementById('product-name').value;
-            const image = document.getElementById('product-image').value;
-            const unit = document.getElementById('product-unit').value;
+            const code = document.getElementById('product-code').value.trim();
+            const name = document.getElementById('product-name').value.trim();
+            const image = document.getElementById('product-image').value.trim();
+            const unit = document.getElementById('product-unit').value.trim();
+
+            if (!code || !name || !unit) {
+                alert('Vui lòng nhập đầy đủ Mã sản phẩm, Tên sản phẩm và Đơn vị tính');
+                return;
+            }
 
             const newProduct = {
                 code,
@@ -176,6 +207,9 @@
         })
 
         const deletePro = (id) => {
+            const confirmed = confirm('Bạn có chắc chắn muốn xóa sản phẩm này?');
+            if (!confirmed) return;
+
             fetch(`http://localhost:3000/products/${id}`, {
                 method: 'DELETE'
             })
@@ -201,18 +235,27 @@
         editForm.addEventListener('submit', (event) => {
             event.preventDefault();
             const updateProduct = {
-                code : document.getElementById('edit-product-code').value,
-                name : document.getElementById('edit-product-name').value,
-                image : document.getElementById('edit-product-image').value,
-                unit : document.getElementById('edit-product-unit').value
+                code : document.getElementById('edit-product-code').value.trim(),
+                name : document.getElementById('edit-product-name').value.trim(),
+                image : document.getElementById('edit-product-image').value.trim(),
+                unit : document.getElementById('edit-product-unit').value.trim()
             }
+
+            if (!updateProduct.code || !updateProduct.name || !updateProduct.unit) {
+                alert('Vui lòng nhập đầy đủ Mã sản phẩm, Tên sản phẩm và Đơn vị tính');
+                return;
+            }
+
             fetch(`http://localhost:3000/products/${editingProductId}`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(updateProduct)
             })
                 .then(response => response.json())
-                .then(data => console.log(data));
+                .then(() => {
+                    editFormBox.style.display = 'none';
+                    GetData();
+                });
         })
 
 
