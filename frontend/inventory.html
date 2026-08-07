@@ -103,7 +103,7 @@
                     throw new Error(`HTTP error, status: ${response.status}`);
                 }
                 const data = await response.json();
-                allProducts = data;
+                allProducts = data.filter(product => !product.isDeleted);
             } catch (err) {
                 console.error("Lỗi fetch API: ", err);
             }

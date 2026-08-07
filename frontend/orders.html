@@ -141,6 +141,12 @@
             return new Date(isoDate).toLocaleDateString("vi-VN");
         }
         
+        // Lấy tên NCC hiện tại theo id (tránh hiển thị tên cũ đã cache trong đơn hàng)
+        function getSupplierNameById(supplierId, fallbackName) {
+            const supplier = allSuppliers.find(s => String(s.id) === String(supplierId));
+            return supplier ? supplier.name : fallbackName;
+        }
+
         // Chuyển màu "Trạng thái" đơn hàng
         function getStatusClass(status) {
             switch (status) {
@@ -162,6 +168,7 @@
         createButton.addEventListener('click', () => {
             editingOrderId = null; // chuyển về chế độ tạo mới
             createForm.reset();
+            datePicker.clear();
             itemDetails.innerHTML = '';
             addProductRow();
             orderTotalDisplay.textContent = '0 đ';
@@ -189,7 +196,7 @@
                    <tr onclick="viewOrderDetail('${order.id}')">
                         <td>${index + 1}</td>
                         <td>${order.code}</td>
-                        <td>${order.supplierName}</td>
+                        <td>${getSupplierNameById(order.supplierId, order.supplierName)}</td>
                         <td>${formatDate(order.purchaseDate)}</td>
                         <td>${order.employeeName}</td>
                         <td class="amount-cell">${order.totalAmount.toLocaleString("vi-VN")} đ</td>
@@ -234,6 +241,7 @@
         });
         // Chọn nhà cung cấp
         const supplierSelect = document.getElementById("order-supplier");
+        let allSuppliers = [];
 
         async function getSuppliers() {
             try {
@@ -243,11 +251,14 @@
                     throw new Error("Không thể lấy danh sách nhà cung cấp");
                 }
 
-                const suppliers = await response.json();
+                allSuppliers = await response.json();
+
+                // Chỉ cho chọn NCC đang hoạt động (chưa bị xóa) khi tạo/sửa đơn
+                const activeSuppliers = allSuppliers.filter(s => !s.isDeleted);
 
                 supplierSelect.innerHTML = `
             <option value="">-- Chọn nhà cung cấp --</option>
-            ${suppliers
+            ${activeSuppliers
                         .map(
                             supplier => `
                         <option value="${supplier.id}">
@@ -257,6 +268,9 @@
                         )
                         .join("")}
         `;
+
+                // Đơn hàng có thể đã render trước khi danh sách NCC tải xong, render lại để lấy tên hiện tại
+                if (allOrders.length) renderOrders(allOrders);
             } catch (error) {
                 console.error(error);
 
@@ -299,7 +313,9 @@
 
         // Tạo các option mã sản phẩm
         function createProductOptions() {
+            // Chỉ cho chọn sản phẩm đang hoạt động (chưa bị xóa)
             return productList
+                .filter(product => !product.isDeleted)
                 .map(product => {
                     // Nếu dữ liệu có product.code thì dùng code,
                     // nếu không có thì dùng product.id làm mã sản phẩm
@@ -727,7 +743,7 @@
 
             document.getElementById('order-supplier').value = order.supplierId;
             document.getElementById('order-staff').value = order.employeeName;
-            document.getElementById('order-date').value = order.purchaseDate;
+            datePicker.setDate(order.purchaseDate, true);
             document.getElementById('order-note').value = order.note || '';
 
             // Điền lại các dòng sản phẩm
@@ -736,8 +752,9 @@
                 addProductRow();
                 const rows = itemDetails.querySelectorAll('.product-row');
                 const lastRow = rows[rows.length - 1];
+                const matchedProduct = productList.find(p => String(p.id) === String(item.productId));
                 lastRow.querySelector('.product-code').value = item.productId;
-                lastRow.querySelector('.product-name').value = item.productName;
+                lastRow.querySelector('.product-name').value = matchedProduct ? matchedProduct.name : item.productName;
                 lastRow.querySelector('.product-quantity').value = item.quantity;
                 lastRow.querySelector('.product-price').value = item.price;
                 calculateRowTotal(lastRow);

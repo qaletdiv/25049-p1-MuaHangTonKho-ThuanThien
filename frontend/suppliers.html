@@ -148,8 +148,10 @@
                 if (!response.ok) {
                     throw new Error(`HTTP Error, status: ${response.status}`)
                 }
-                const data = await response.json();
-                console.log(data);
+                const allData = await response.json();
+                console.log(allData);
+                // Chỉ hiển thị NCC chưa bị xóa
+                const data = allData.filter(supplier => !supplier.isDeleted);
                 var tbody = document.getElementById("tbody");
                 var html = "";
                 data.forEach((supplier, index) => {
@@ -211,15 +213,39 @@
                 });
         });
 
-        const deleteSup = (id) => {
-            const confirmed = confirm('Bạn có chắc chắn muốn xóa nhà cung cấp này?');
-            if (!confirmed) return;
+        const deleteSup = async (id) => {
+            try {
+                const response = await fetch('http://localhost:3000/purchaseOrders');
+                if (!response.ok) {
+                    throw new Error(`HTTP Error, status: ${response.status}`);
+                }
+                const purchaseOrders = await response.json();
 
-            fetch(`http://localhost:3000/suppliers/${id}`, {
-                method: 'DELETE'
-            })
-                .then(response => response.json())
-                .then(() => GetData());
+                const isInUse = purchaseOrders.some(order =>
+                    order.supplierId === id && order.status !== 'Đã nhập kho'
+                );
+                if (isInUse) {
+                    alert('Không thể xóa nhà cung cấp này vì đang có đơn mua hàng chưa "Đã nhập kho" sử dụng nhà cung cấp này');
+                    return;
+                }
+
+                const confirmed = confirm('Bạn có chắc chắn muốn xóa nhà cung cấp này?');
+                if (!confirmed) return;
+
+                const deleteResponse = await fetch(`http://localhost:3000/suppliers/${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ isDeleted: true })
+                });
+                if (!deleteResponse.ok) {
+                    throw new Error(`HTTP Error, status: ${deleteResponse.status}`);
+                }
+
+                GetData();
+            } catch (error) {
+                console.error('Lỗi xóa nhà cung cấp:', error);
+                alert('Không thể xóa nhà cung cấp');
+            }
         }
         let editingSupplierId = null;
         const openEditForm = (id) => {

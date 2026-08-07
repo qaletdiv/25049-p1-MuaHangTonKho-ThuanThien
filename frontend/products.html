@@ -142,8 +142,10 @@
                 if (!response.ok) {
                     throw new Error(`HTTP Error, status: ${response.status}`)
                 }
-                const data = await response.json();
-                console.log(data);
+                const allData = await response.json();
+                console.log(allData);
+                // Chỉ hiển thị sản phẩm chưa bị xóa
+                const data = allData.filter(product => !product.isDeleted);
                 var tbody = document.getElementById("tbody");
                 var html = "";
                 data.forEach((product, index) => {
@@ -206,15 +208,40 @@
                 });
         })
 
-        const deletePro = (id) => {
-            const confirmed = confirm('Bạn có chắc chắn muốn xóa sản phẩm này?');
-            if (!confirmed) return;
+        const deletePro = async (id) => {
+            try {
+                const response = await fetch('http://localhost:3000/purchaseOrders');
+                if (!response.ok) {
+                    throw new Error(`HTTP Error, status: ${response.status}`);
+                }
+                const purchaseOrders = await response.json();
 
-            fetch(`http://localhost:3000/products/${id}`, {
-                method: 'DELETE'
-            })
-                .then(response => response.json())
-                .then(() => GetData());
+                const isInUse = purchaseOrders.some(order =>
+                    order.status !== 'Đã nhập kho' &&
+                    order.items.some(item => item.productId === id)
+                );
+                if (isInUse) {
+                    alert('Không thể xóa sản phẩm này vì đang có đơn mua hàng chưa "Đã nhập kho" sử dụng sản phẩm này');
+                    return;
+                }
+
+                const confirmed = confirm('Bạn có chắc chắn muốn xóa sản phẩm này?');
+                if (!confirmed) return;
+
+                const deleteResponse = await fetch(`http://localhost:3000/products/${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ isDeleted: true })
+                });
+                if (!deleteResponse.ok) {
+                    throw new Error(`HTTP Error, status: ${deleteResponse.status}`);
+                }
+
+                GetData();
+            } catch (error) {
+                console.error('Lỗi xóa sản phẩm:', error);
+                alert('Không thể xóa sản phẩm');
+            }
         }
 
         let editingProductId = null;
