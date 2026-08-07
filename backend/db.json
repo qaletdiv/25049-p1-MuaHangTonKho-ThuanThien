@@ -180,24 +180,26 @@
     },
     {
       "code": "PO-1785124718356",
-      "supplierId": "1",
-      "supplierName": "Công ty TNHH Thời Trang Phát Tiến",
+      "supplierId": "3",
+      "supplierName": "Công ty TNHH Giày Da HD",
       "employeeName": "Nguyễn Văn A",
       "purchaseDate": "2026-07-26",
       "note": "",
       "items": [
         {
           "productId": "3",
+          "productCode": "SP003",
           "productName": "Áo Khoác Denim Unisex",
-          "quantity": "1",
-          "price": "620000",
+          "quantity": 1,
+          "price": 620000,
           "lineTotal": 620000
         },
         {
           "productId": "2",
+          "productCode": "SP002",
           "productName": "Áo Sơ Mi Nam Mới",
-          "quantity": "3",
-          "price": "459000",
+          "quantity": 3,
+          "price": 459000,
           "lineTotal": 1377000
         }
       ],
@@ -241,17 +243,9 @@
           "quantity": 7,
           "price": 250000,
           "lineTotal": 1750000
-        },
-        {
-          "productId": "6",
-          "productCode": "SP006",
-          "productName": "Giày Sneaker Trẻ Em",
-          "quantity": 5,
-          "price": 300000,
-          "lineTotal": 1500000
         }
       ],
-      "totalAmount": 3250000,
+      "totalAmount": 1750000,
       "status": "Bản nháp",
       "id": "URGHazj-i-4"
     },
