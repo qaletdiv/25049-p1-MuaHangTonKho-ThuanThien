@@ -147,6 +147,18 @@
             return supplier ? supplier.name : fallbackName;
         }
 
+        // Thêm option còn thiếu vào select (trường hợp NCC/sản phẩm đã bị xóa nên bị lọc khỏi danh sách)
+        // để đơn hàng cũ vẫn hiển thị đúng giá trị đã chọn thay vì bị trống
+        function ensureOptionExists(selectEl, value, label) {
+            const hasOption = Array.from(selectEl.options).some(opt => opt.value === String(value));
+            if (!hasOption) {
+                const opt = document.createElement('option');
+                opt.value = value;
+                opt.textContent = label;
+                selectEl.appendChild(opt);
+            }
+        }
+
         // Chuyển màu "Trạng thái" đơn hàng
         function getStatusClass(status) {
             switch (status) {
@@ -741,6 +753,8 @@
 
             editingOrderId = order.id; // đánh dấu đang ở chế độ xem/sửa
 
+            // Nếu NCC của đơn đã bị xóa, dropdown lọc sẽ không còn option này -> thêm tạm để hiển thị đúng
+            ensureOptionExists(supplierSelect, order.supplierId, order.supplierName);
             document.getElementById('order-supplier').value = order.supplierId;
             document.getElementById('order-staff').value = order.employeeName;
             datePicker.setDate(order.purchaseDate, true);
@@ -753,7 +767,11 @@
                 const rows = itemDetails.querySelectorAll('.product-row');
                 const lastRow = rows[rows.length - 1];
                 const matchedProduct = productList.find(p => String(p.id) === String(item.productId));
-                lastRow.querySelector('.product-code').value = item.productId;
+                const codeSelect = lastRow.querySelector('.product-code');
+                // Nếu sản phẩm đã bị xóa, dropdown lọc sẽ không còn option này -> thêm tạm để hiển thị đúng mã
+                const fallbackCode = matchedProduct ? (matchedProduct.code ?? matchedProduct.id) : (item.productCode ?? item.productId);
+                ensureOptionExists(codeSelect, item.productId, fallbackCode);
+                codeSelect.value = item.productId;
                 lastRow.querySelector('.product-name').value = matchedProduct ? matchedProduct.name : item.productName;
                 lastRow.querySelector('.product-quantity').value = item.quantity;
                 lastRow.querySelector('.product-price').value = item.price;

@@ -167,12 +167,14 @@
                 })
                 tbody.innerHTML = html;
                 currentProducts = data;
+                allProductsRaw = allData;
 
             } catch (err) {
                 console.error("Lỗi fetch API: ", err)
             }
         }
         let currentProducts = [];
+        let allProductsRaw = [];
         GetData();
 
         const form = document.getElementById('form');
@@ -185,6 +187,14 @@
 
             if (!code || !name || !unit) {
                 alert('Vui lòng nhập đầy đủ Mã sản phẩm, Tên sản phẩm và Đơn vị tính');
+                return;
+            }
+
+            const isDuplicateCode = allProductsRaw.some(
+                p => p.code && p.code.trim().toLowerCase() === code.toLowerCase()
+            );
+            if (isDuplicateCode) {
+                alert('Mã sản phẩm đã tồn tại, vui lòng chọn mã khác');
                 return;
             }
 
@@ -217,11 +227,10 @@
                 const purchaseOrders = await response.json();
 
                 const isInUse = purchaseOrders.some(order =>
-                    order.status !== 'Đã nhập kho' &&
                     order.items.some(item => item.productId === id)
                 );
                 if (isInUse) {
-                    alert('Không thể xóa sản phẩm này vì đang có đơn mua hàng chưa "Đã nhập kho" sử dụng sản phẩm này');
+                    alert('Không thể xóa sản phẩm này vì đã có đơn mua hàng sử dụng sản phẩm này');
                     return;
                 }
 
@@ -270,6 +279,15 @@
 
             if (!updateProduct.code || !updateProduct.name || !updateProduct.unit) {
                 alert('Vui lòng nhập đầy đủ Mã sản phẩm, Tên sản phẩm và Đơn vị tính');
+                return;
+            }
+
+            const isDuplicateCode = allProductsRaw.some(
+                p => p.id !== editingProductId &&
+                    p.code && p.code.trim().toLowerCase() === updateProduct.code.toLowerCase()
+            );
+            if (isDuplicateCode) {
+                alert('Mã sản phẩm đã tồn tại, vui lòng chọn mã khác');
                 return;
             }
 

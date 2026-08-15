@@ -172,12 +172,14 @@
                 })
                 tbody.innerHTML = html;
                 currentSuppliers = data;
+                allSuppliersRaw = allData;
 
             } catch (err) {
                 console.error("Lỗi fetch API: ", err)
             }
         }
         let currentSuppliers = [];
+        let allSuppliersRaw = [];
         GetData();
         const form = document.getElementById('form');
         form.addEventListener('submit', (event) => {
@@ -190,6 +192,14 @@
 
             if (!code || !name || !phone) {
                 alert('Vui lòng nhập đầy đủ Mã NCC, Tên NCC và Số điện thoại');
+                return;
+            }
+
+            const isDuplicateCode = allSuppliersRaw.some(
+                s => s.code && s.code.trim().toLowerCase() === code.toLowerCase()
+            );
+            if (isDuplicateCode) {
+                alert('Mã nhà cung cấp đã tồn tại, vui lòng chọn mã khác');
                 return;
             }
 
@@ -221,11 +231,9 @@
                 }
                 const purchaseOrders = await response.json();
 
-                const isInUse = purchaseOrders.some(order =>
-                    order.supplierId === id && order.status !== 'Đã nhập kho'
-                );
+                const isInUse = purchaseOrders.some(order => order.supplierId === id);
                 if (isInUse) {
-                    alert('Không thể xóa nhà cung cấp này vì đang có đơn mua hàng chưa "Đã nhập kho" sử dụng nhà cung cấp này');
+                    alert('Không thể xóa nhà cung cấp này vì đã có đơn mua hàng sử dụng nhà cung cấp này');
                     return;
                 }
 
@@ -274,6 +282,15 @@
 
             if (!updateSupplier.code || !updateSupplier.name || !updateSupplier.phone) {
                 alert('Vui lòng nhập đầy đủ Mã NCC, Tên NCC và Số điện thoại');
+                return;
+            }
+
+            const isDuplicateCode = allSuppliersRaw.some(
+                s => s.id !== editingSupplierId &&
+                    s.code && s.code.trim().toLowerCase() === updateSupplier.code.toLowerCase()
+            );
+            if (isDuplicateCode) {
+                alert('Mã nhà cung cấp đã tồn tại, vui lòng chọn mã khác');
                 return;
             }
 

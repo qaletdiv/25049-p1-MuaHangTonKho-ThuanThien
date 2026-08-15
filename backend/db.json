@@ -5,19 +5,21 @@
       "name": "Đầm Midi Nữ",
       "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR-fDxO-Xj6NkpIYXNRdSxwmo0KQVV21nrG1CYMUw8zfQ&s=10",
       "unit": "Cái",
-      "id": "1"
+      "id": "1",
+      "stock": 10
     },
     {
       "code": "SP002",
       "name": "Áo Sơ Mi Nam",
       "image": "https://loremflickr.com/600/600/shirt",
       "unit": "Cái",
-      "id": "2"
+      "id": "2",
+      "stock": 0
     },
     {
       "id": "3",
       "code": "SP003",
-      "name": "Áo Khoác Denim Unisex",
+      "name": "Áo Khoác Denim",
       "image": "https://loremflickr.com/600/600/jacket,denim",
       "unit": "Cái",
       "stock": 1
@@ -57,12 +59,12 @@
       "id": "1"
     },
     {
-      "id": "2",
       "code": "NCC002",
-      "name": "Công ty CP Dệt May Số Việt",
+      "name": "Công ty CP Dệt May Số",
       "phone": "0912345678",
       "email": "sovie@example.com",
-      "address": "45 Lê Lợi, Q.1, TP.HCM"
+      "address": "45 Lê Lợi, Q.1, TP.HCM",
+      "id": "2"
     },
     {
       "code": "NCC003",
